@@ -39,58 +39,86 @@ if(side){c.scale(s.left?-1:1,1);c.translate(dx+offset,0)}
 // Trim the near sleeve at the armhole instead of drawing a round stroke cap over the chest.
 function armhole(short,stroke=false){
  const w=short?15:13.75
- const edge=`M${-w} 2 Q0 -5 ${w} 2`
+ const edge=`M${-w} 2 L${w} 2`
  if(!stroke)c.clip(new Path2D(edge+` L120 2 V130 H-120 V2Z`))
  else if(sleeve!==g||[3,4,7].includes(o))paint(new Path2D(edge),null,3.5)
- else for(const x of [-w,w])P(`${x-2} 3 L${x} -3 L${x+2} 3Z`,ink,0)
+ else P(`${-w+1} 2 H${w-1}`,g,2,g)
+}
+// Connect each sleeve's outer edge to the neckline along the garment's silhouette.
+function shoulder(d,angle,short){
+ if(side||sleeve!==g)return
+ const width=short?15:13.75
+ const x=40+width*Math.cos(angle), top=229-width*Math.sin(angle)
+ local(0,0,0,()=>{
+   c.scale(d,1)
+   const innerX=x-4*Math.cos(angle)+5*Math.sin(angle)
+   const innerY=top+4*Math.sin(angle)+5*Math.cos(angle)
+   P(`23 209 L${x} ${top} L${innerX} ${innerY} L43 236 H30Z`,g,0)
+   P(`23 209 L${x} ${top}`,null,4.5)
+ })
 }
 // Rotate both bones about their joints. The palm follows the forearm with a slight lag.
 function waveArm(){
  const phase=2*r+.14*Math.sin(r)
  const shoulderX=side?23:40, shoulderY=229
- const reach=32
+ const reach=side?46:47
  const lift=(side?.38:.32)+.055*Math.sin(phase-.85)
  const ex=shoulderX+reach*Math.cos(lift), ey=shoulderY+reach*Math.sin(lift)
  const swing=(side?.91:.72)+.20*Math.sin(phase)
- const wx=ex+reach*Math.sin(swing), wy=ey-reach*Math.cos(swing)
- const palm=(side?.23:.04)+.41*Math.sin(phase-.36)
+ const wx=ex+38*Math.sin(swing), wy=ey-38*Math.cos(swing)
+ const palm=(side?.23:.12)+.37*Math.sin(phase-.36)
  const short=o===1||o===7
- const armPath=shoulderX+' '+shoulderY+' L'+ex+' '+ey+' L'+wx+' '+wy
+ const end=short?10:17
+ const armPath=shoulderX+' '+shoulderY+' L'+ex+' '+ey+' L'+(wx-end*Math.sin(swing))+' '+(wy+end*Math.cos(swing))
  c.save()
  if(side){
    c.translate(shoulderX,shoulderY);c.rotate(lift-Math.PI/2)
    armhole(short)
    c.rotate(Math.PI/2-lift);c.translate(-shoulderX,-shoulderY)
  }
+ c.lineCap='butt'
  P(armPath,null,31)
  P(armPath,null,22,short?k:sleeve)
  local(shoulderX,shoulderY,lift,()=>{
-   if(short)P('0 -15 H28 V15 H0 A15 15 0 0 1 0 -15Z',g,4)
+   if(short)P('0 -15 H28 V15 H0',g,4)
    if([3,6,7,10].includes(o))P('11 -10 V10 M18 -10 V10',null,4,o===6?g:milk)
    if(o===9)P('18 -10 V10',null,7,'#ffdc65')
  })
  c.restore()
  if(side)local(shoulderX,shoulderY,lift-Math.PI/2,()=>armhole(short,true))
+ // The cuff ends below the rotating palm; only the narrow wrist passes through it.
+ local(wx,wy,swing,()=>{
+   if(short)P('-6 -2 L-13.25 11 M13.25 11 L6 -2',null,4.5)
+   if(short)P('-6 -2 L-11 12 H11 L6 -2Z',k,0)
+   else{
+     P('-7 -2 V18 H7 V-2',k,4)
+     P('-13 15 H13 V22 H-13Z',o===6?g:sleeve,4)
+   }
+ })
  local(wx,wy,palm,()=>{
    c.scale(side?.65:.78,.76)
-   P('-9 4 Q-13 1 -19 -10 C-24 -18 -18 -22 -12 -15 L-11 -14 L-12 -27 C-12 -33 -6 -33 -5 -27 L-4 -21 L-4 -31 C-4 -37 3 -37 3 -31 L4 -21 L5 -28 C6 -34 12 -32 12 -27 L11 -18 Q14 -25 17 -21 Q20 -17 15 -6 Q13 0 9 4Z',k,4)
+    P('-9 4 Q-13 1 -19 -10 C-24 -18 -18 -22 -12 -15 L-11 -14 L-12 -27 C-12 -33 -6 -33 -5 -27 L-4 -21 L-4 -31 C-4 -37 3 -37 3 -31 L4 -21 L5 -28 C6 -34 12 -32 12 -27 L11 -18 Q14 -25 17 -21 Q20 -17 15 -6 Q13 0 9 4',k,4)
  })
- if(!short)local(wx,wy,swing,()=>P('-13 0 H13 V10 H-13Z',o===6?g:sleeve,4))
+ shoulder(1,Math.PI/2-lift,short)
 }
 function arm(d){
 if(a==3&&d==1)return waveArm()
 let swing=side?-d*v*(a==2?1.15:.85):d*v*.52
-let upper=a==5?1.05+d*b*.66:side?(m?swing-.42:-.24)+j: .58+(m?swing:0)+j*1.25
+ let upper=a==5?1.05+d*b*.66:side?(m?swing-.42:-.24)+j:.58+(m?swing:0)+j*1.25
+ // Keep the resting hand outside the hem, including the wider coats in profile.
+ if(a==3)upper=side?-1.18:.78
 let bend=side?(a==2?1.32:.65):a==5?.86:-.27
-local(side?d*-10:d*40,229,-(side?1:d)*upper,()=>{
+ const anchorX=side?(a==3?-19:d*-10):d*40
+ local(anchorX,229,-(side?1:d)*upper,()=>{
  if(!side)c.scale(d,1)
 
  let ex=32*Math.sin(bend),ey=32+32*Math.cos(bend), short=o==1||o==7
  let path='0 0 L0 20 Q0 32 '+(ex*.36)+' '+(32+(ey-32)*.36)+' L'+ex+' '+ey
  c.save()
  if(side&&d==1)armhole(short)
+ if(!side&&sleeve===g)c.lineCap='butt'
  P(path,null,32);P(path,null,23,short?k:sleeve)
- if(short)P('-15 0 A15 15 0 0 1 15 0 V24 H-15Z',g,4)
+ if(short)P('-15 0 V24 H15 V0',g,4)
  if(o==6||o==7||o==10||o==3)P('-11 12 H11 M-11 19 H11',null,4,o==6?g:milk)
  if(o==9)P('-11 18 H11',null,7,'#ffdc65')
  c.restore()
@@ -99,7 +127,9 @@ local(side?d*-10:d*40,229,-(side?1:d)*upper,()=>{
  {E(0,5,13,14,k,4);P('-11 10 Q-16 1 -7 1',k,3)}
  if(!short)P('-14 -12 H14 V-3 H-14Z',o==6?g:sleeve,4)
  })
-})}
+ })
+ shoulder(d,upper,o==1||o==7)
+}
 function lens(x){
 let n=+s.glasses,line=n==3?'#ae7025':n==4?'#973948':ink,tint=n==5?'#26393b':'#ffffff27',lw=n==3?3:5
 local(x,9,0,()=>{
@@ -115,7 +145,7 @@ else P('-8 7 Q0 3 8 7 M60 4 L80 -2 M-60 4 L-80 -2',null,lw,line)
 if(part=='hair'){c.scale(1.68,1.68);c.translate(0,18)}
 else if(part=='face'||part=='extras'){c.scale(1.42,1.42);c.translate(0,24)}
 else if(part=='clothes'){c.scale(2.58,2.58);c.translate(0,-174)}
-else if(head){if(a==3){c.scale(1.51,1.51);c.translate(0,4)}else{c.scale(1.51,1.51);c.translate(0,4)}}
+else if(head){const scale=a==3?1.38:1.51;c.scale(scale,scale);c.translate(0,4)}
 if(!part&&a==4){c.translate(0,39);c.scale(.90,.90)}
 if(!part&&!head&&s.shadow)E(0,364,85-j*21,9,'#19392922',0)
 if(!part||part=='clothes'){
@@ -133,13 +163,13 @@ local(foot,fy,side?-stride*.006:0,()=>{
  if(side)P('-10 -2 H0 L6 2',null,4,g)
  P('-17 6 H30 M12 -6 L9 -1 M20 -4 L17 0',null,3)
 })}
-arm(-1);if(!side)arm(1)
-c.save()
 const coat=o==9, puff=o==11, wide=coat||puff
 if(side){
  if(o==0||coat)P('-29 241 Q-63 234 -59 204 Q-56 188 -14 199 L6 215Z',g)
  if(o==0||coat)P('-49 211 Q-43 226 -27 225',null,3)
-}else if(o==0||coat)P('-48 226 Q-70 187 -23 196 L24 196 Q67 192 47 226Z',g)
+}else if(o==0||coat)P('-43 223 Q-66 187 -23 196 L24 196 Q66 187 43 223Z',g)
+arm(-1);if(!side)arm(1)
+c.save()
 let outline=side?(coat?'-35 227 Q-28 199 18 207 Q35 215 37 246 L46 307 Q9 315 -51 308Z':puff?'-40 225 Q-26 201 23 209 Q48 219 44 247 Q53 263 45 274 Q52 300 32 300 H-35 Q-55 296 -45 274 Q-56 261 -45 247Z':'-33 222 Q-24 203 16 207 Q35 211 38 241 L41 284 Q43 295 32 296 Q-12 300 -39 292 Q-43 283 -33 222Z'):(coat?'-43 224 Q0 181 43 224 L59 306 Q0 318 -59 306Z':puff?'-46 222 Q0 190 46 222 L54 245 Q64 259 54 273 Q66 302 42 302 H-42 Q-66 302 -54 273 Q-64 259 -54 245Z':'-43 224 Q-36 200 0 207 Q35 201 43 224 L50 285 Q49 297 0 297 Q-51 297 -49 285Z')
 P(outline,g)
 if(!side&&sleeve===g)for(let d of [-1,1])local(40*d,229,0,()=>{
