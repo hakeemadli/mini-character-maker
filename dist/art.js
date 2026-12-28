@@ -38,12 +38,12 @@ if(side){c.scale(s.left?-1:1,1);c.translate(dx+offset,0)}
 // Rotate both bones about their joints. The palm follows the forearm with a slight lag.
 function waveArm(){
  const phase=2*r+.14*Math.sin(r)
- const shoulderX=side?11:39, shoulderY=229
- const reach=side?64:61
- const lift=(side?.16:.22)+.055*Math.sin(phase-.85)
+ const shoulderX=side?23:40, shoulderY=229
+ const reach=32
+ const lift=(side?.38:.32)+.055*Math.sin(phase-.85)
  const ex=shoulderX+reach*Math.cos(lift), ey=shoulderY+reach*Math.sin(lift)
- const swing=(side?.85:.56)+.20*Math.sin(phase)
- const wx=ex+47*Math.sin(swing), wy=ey-47*Math.cos(swing)
+ const swing=(side?.91:.72)+.20*Math.sin(phase)
+ const wx=ex+reach*Math.sin(swing), wy=ey-reach*Math.cos(swing)
  const palm=(side?.23:.04)+.41*Math.sin(phase-.36)
  const short=o===1||o===7
  const armPath=shoulderX+' '+shoulderY+' L'+ex+' '+ey+' L'+wx+' '+wy
@@ -56,7 +56,7 @@ function waveArm(){
    if(o===9)P('18 -10 V10',null,7,'#ffdc65')
  })
  local(wx,wy,palm,()=>{
-   if(side)c.scale(.82,1)
+   c.scale(side?.65:.78,.76)
    P('-9 4 Q-13 1 -19 -10 C-24 -18 -18 -22 -12 -15 L-11 -14 L-12 -27 C-12 -33 -6 -33 -5 -27 L-4 -21 L-4 -31 C-4 -37 3 -37 3 -31 L4 -21 L5 -28 C6 -34 12 -32 12 -27 L11 -18 Q14 -25 17 -21 Q20 -17 15 -6 Q13 0 9 4Z',k,4)
  })
  if(!short)local(wx,wy,swing,()=>P('-13 0 H13 V10 H-13Z',o===6?g:sleeve,4))
@@ -96,7 +96,7 @@ else P('-8 7 Q0 3 8 7 M60 4 L80 -2 M-60 4 L-80 -2',null,lw,line)
 if(part=='hair'){c.scale(1.68,1.68);c.translate(0,18)}
 else if(part=='face'||part=='extras'){c.scale(1.42,1.42);c.translate(0,24)}
 else if(part=='clothes'){c.scale(2.58,2.58);c.translate(0,-174)}
-else if(head){if(a==3){c.scale(1.31,1.31);c.translate(-23,20)}else{c.scale(1.51,1.51);c.translate(0,4)}}
+else if(head){if(a==3){c.scale(1.51,1.51);c.translate(0,4)}else{c.scale(1.51,1.51);c.translate(0,4)}}
 if(!part&&a==4){c.translate(0,39);c.scale(.90,.90)}
 if(!part&&!head&&s.shadow)E(0,364,85-j*21,9,'#19392922',0)
 if(!part||part=='clothes'){
