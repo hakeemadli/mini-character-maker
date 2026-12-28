@@ -10,6 +10,8 @@ const hairs=[
 'M-81 17 Q-112 -25 -83 -53 Q-73 -90 -34 -80 Q-1 -108 31 -83 Q82 -96 86 -50 Q109 -12 78 17 L65 -23 Q30 -28 11 -49 Q-13 -19 -65 -19Z',
 'M-78 11 Q-115 -47 -69 -71 Q-50 -104 2 -87 Q49 -98 71 -70 Q111 -54 78 13 L64 -24 Q32 -44 2 -52 Q-22 -24 -63 -21Z']
 function draw(c,s,t=0,part='',offset=0){
+if(s.pixel)return pixelFrame(c,s,t,part)
+let cups=s.cups||green
 let w=c.canvas.width,k=s.skin,h=s.color,g=s.shirt,a=s.action,f=s.face,r=t*6.283185,b=Math.sin(r),m=a==1||a==2,v=m?Math.sin(r*(a==2?3:2)):b,j=a==4?Math.max(0,b):0,y=-Math.abs(v)*(m?10:0)-j*42+(m?0:b*3),head=s.head
 c.save();if(!offset)c.clearRect(0,0,w,w);c.scale(w/400,w/400);c.lineJoin=c.lineCap='round'
 function paint(p,col,l=5,line=ink){if(col){c.fillStyle=col;c.fill(p)}if(l){c.strokeStyle=line;c.lineWidth=l;c.stroke(p)}}
@@ -29,9 +31,10 @@ local(side?(wave?27:d*-10):d*40,229,-(side?1:d)*upper,()=>{
  if(!side)c.scale(d,1)
  if(wave)c.scale(1,1.24)
  let ex=32*Math.sin(bend),ey=32+32*Math.cos(bend), short=s.outfit==1
- let path='0 0 L0 32 L'+ex+' '+ey
+ let path='0 0 L0 20 Q0 32 '+(ex*.36)+' '+(32+(ey-32)*.36)+' L'+ex+' '+ey
  P(path,null,32);P(path,null,23,short?k:g)
  if(short){P('0 0 V24',null,35);P('0 0 V19',null,26,g);P('-14 23 H14',null,4)}
+ if(side&&d==1){if(wave)E(0,-5,14,12,g,0);else E(0,0,17.5,18,g,0)}
  local(ex,ey,-bend,()=>{
  if(wave)P('-10 0 Q-25 6 -19 12 L-13 11 L-12 23 Q-10 31 -5 24 L-4 28 Q1 33 4 26 Q11 31 12 22 L12 1Z',k,4)
  else{E(0,5,13,14,k,4);P('-11 10 Q-16 1 -7 1',k,3)}
@@ -74,13 +77,21 @@ arm(-1);if(!side)arm(1)
 c.save();if(side)c.scale(.80,1)
 if(s.outfit==0)P('-48 226 Q-70 187 -23 196 L24 196 Q67 192 47 226Z',g)
 P('-43 224 Q-36 200 0 207 Q35 201 43 224 L50 285 Q49 297 0 297 Q-51 297 -49 285Z',g)
+if(!side)for(let d of [-1,1])E(40*d,229,11.5,11,g,0)
 P('-45 280 Q0 287 47 280',null,3)
-if(s.outfit==0){P('-28 208 Q0 245 28 208',k,4);P('-18 224 v16 M18 224 v16',null,4,milk);frog(0,256,.66)}
+if(s.outfit==0){P('-28 208 Q0 245 28 208',k,4);P('-18 224 v16 M18 224 v16',null,4,milk);}
 if(s.outfit==1)P('-24 211 Q0 246 24 211',k)
-if(s.outfit==2){P('0 220 V294 M-31 211 L-20 239 L0 221 L21 239 L33 211',milk,4);E(10,249,3,3,milk,0)}
+if(s.outfit==2){P(s.logoImage?'0 220 V235 M0 278 V294':'0 220 V294',null,4);P('-31 211 L-20 239 L0 221 L21 239 L33 211',milk,4);if(!s.logoImage)E(10,249,3,3,milk,0)}
 if(s.outfit==3)for(let yy of [234,255,276])P('-42 '+yy+' h84',null,9,milk)
-if(s.outfit==4){P('-25 212 L-25 243 H26 V212 M-44 243 H46',null,9,ink);frog(0,263,.5)}
-if(s.outfit==5){P('-31 250 L-16 241 M-31 250 L-16 259 M8 236 L-7 265 M18 241 L33 250 L18 259',null,5,milk)}
+if(s.outfit==4){P('-25 212 L-25 243 H26 V212 M-44 243 H46',null,9,ink);}
+if(side){c.translate(32,0);c.transform(.48,-.06,.065,1,-16.6,0)}
+if(s.logoImage){
+ let img=s.logoImage,ratio=Math.min(48/img.width,36/img.height)
+ let W=img.width*ratio,H=img.height*ratio
+ local(0,s.outfit==4?262:257,0,()=>{if(side&&s.left)c.scale(-1,1);c.drawImage(img,-W/2,-H/2,W,H)})
+}else if(s.outfit==0)frog(0,256,.66)
+else if(s.outfit==4)frog(0,263,.5)
+else if(s.outfit==5){P('-31 250 L-16 241 M-31 250 L-16 259 M8 236 L-7 265 M18 241 L33 250 L18 259',null,5,milk)}
 c.restore();if(side)arm(1);c.translate(0,-y)}
 if(part!='clothes')local(a==5?12*b:0,143+y+(a==6?6*Math.sin(2*r):0),a==5?.2*b:a==3?-.09+.05*b:.035*v,()=>{
 let hp=s.phones,style=s.hair
@@ -94,13 +105,14 @@ for(let d of side?[1]:[-1,1]){
 let x=side?58:34*d
 E(49*d,28,12,6,'#fa897b88',0)
 if(f==1||t>.78&&t<.84||f==5&&d==1)P((x-9)+' 12 q9 '+(f==1?-16:3)+' 18 0',null,5)
-else E(x,10,5.4, f==2?11:8.5,ink,0)
+else E(x,10,s.grid==64?6.4:5.4, f==2?11:8.5,ink,0)
 if(f==3||f==4)P((x-9)+' '+(-9+(f==4?d:-d)*5)+' l18 '+(f==4?-10*d:10*d),null,4)
 }
 if(s.glasses)for(let x of side?[58]:[-34,34])lens(x)
 c.save();if(side){c.translate(63,0);c.scale(.72,1)}
 if(a==6||f==2)E(0,33,8,a==6?3+9*Math.abs(Math.sin(4*r)):10,'#a84940',4)
 else if(f==1){P('-15 27 Q0 30 15 27 Q13 46 0 46 Q-14 46 -15 27Z','#ee8272',4)}
+else if(s.grid==64)P(f==3||f==4?'-12 37 L-6 31 H6 L12 37':'-12 30 L-6 36 H6 L12 30',null,7)
 else P('-11 31 q11 '+(f==3||f==4?-11:13)+' 22 0',null,5)
 c.restore()
 }
@@ -108,10 +120,10 @@ if(side&&part!="hair")P("-79 -44 L-34 -47 L-33 15 Q-63 51 -78 28 Q-96 -6 -79 -44
 P(hairs[style].slice(1),h,6)
 P('-58 -61 Q-51 -70 -41 -69 M-30 -73 l3 -1',null,6,'#ffffff24')
 if(hp&&part!='hair'){
-if(side){P('-24 6 Q-36 -67 14 -98',null,18);P('-24 6 Q-36 -67 14 -98',null,7,'#539465');E(-25,6,33,36,'#254637');E(-28,6,25,28,green);P('-41 -5 q4 -7 11 -8',null,4,'#92c38c')}else{
+if(side){P('-24 6 Q-36 -67 14 -98',null,18);P('-24 6 Q-36 -67 14 -98',null,7,cups);E(-25,6,33,36,cups);E(-28,6,25,28,cups);P('-41 -5 q4 -7 11 -8',null,4,'#ffffff80')}else{
 P('-94 6 C-112 -133 110 -133 94 5',null,17);
-P('-94 6 C-112 -133 110 -133 94 5',null,7,'#539465')
-for(let d of [-1,1])local(d*90,6,d*.08,()=>{E(0,0,22,33,'#254637',5);E(6*d,-1,15,27,green,4);P((6*d)+' -16 v8',null,4,'#92c38c')})}
+P('-94 6 C-112 -133 110 -133 94 5',null,7,cups)
+for(let d of [-1,1])local(d*90,6,d*.08,()=>{E(0,0,22,33,cups,5);E(6*d,-1,15,27,cups,4);P((6*d)+' -16 v8',null,4,'#ffffff80')})}
 }
 if(s.frog&&part!='hair')frog(0,-107,1.13)
 })

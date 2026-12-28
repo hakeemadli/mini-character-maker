@@ -1,12 +1,18 @@
 const $=id=>document.getElementById(id),ic=n=>'<i data-lucide="'+n+'"></i>',icons=()=>lucide.createIcons(),hairColors=['#252824','#55382c','#955735','#d99450','#f1ce86','#bebbaf','#d48288','#7376b0'],skins=['#ffdfba','#ffefd9','#f4c69e','#e1a066','#bf7a53','#995739','#703c2b','#503124'],shirts=[green,'#f6c849','#d96151','#5182b2','#9984cc','#f297a6','#f9f4dc','#354043'],bgs=['#e5f2e6','#fff','#fff1c9','#fddede','#d9eafa','#e7def9','#00ff00',''],moves=['Idle','Walk','Run','Wave','Jump','Dance','Talk']
-let s={hair:0,color:hairColors[0],skin:skins[0],shirt:green,action:0,face:0,outfit:0,head:false,phones:true,frog:false,glasses:0,side:false,travel:false,left:false,bg:bgs[0],shadow:true},past=[],future=[],tab=0,playing=true,t=0,z=1,repeat=true
+let s={pixel:0,cups:green,hair:0,color:hairColors[0],skin:skins[0],shirt:green,action:0,face:0,outfit:0,head:false,phones:true,frog:false,glasses:0,side:false,travel:false,left:false,bg:bgs[0],shadow:true},past=[],future=[],tab=0,playing=true,t=0,z=1,repeat=true
 let l=$('logo').getContext('2d');l.translate(60,65);l.scale(2,2);l.lineWidth=4;l.strokeStyle=ink;l.fillStyle=lime;let shape=new Path2D('M-25 3 Q-26 -5 -20 -10 C-22 -24 -5 -26 -3 -16 H4 C9 -27 23 -22 21 -9 Q36 19 0 18 Q-26 19 -25 3Z');l.fill(shape);l.stroke(shape);l.fillStyle=ink;for(let d of [-12,12]){l.beginPath();l.arc(d,-10,3,0,7);l.fill();l.fillStyle='#f39877';l.beginPath();l.ellipse(d*1.3,4,4,2.5,0,0,7);l.fill();l.fillStyle=ink}l.lineWidth=2.6;l.stroke(new Path2D('M-7 1 Q-4 6 0 2 Q4 6 7 1'))
 function change(o){past.push(s);future=[];s={...s,...o};render()}
 function palette(key,arr){return '<div class=palette>'+arr.map(x=>'<button title="'+(x||'Transparent')+'" class="dot '+(s[key]==x?'selected ':'')+(x?'':'transparent')+'" style="'+(x?'background:'+x:'')+'" onclick="pick(\''+key+'\',\''+x+'\')"></button>').join('')+'<label class="dot rain"><input aria-label="Custom color" type=color value="'+(s[key]||'#ffffff')+'" onchange="pick(\''+key+'\',this.value)"></label></div>'}
-function pick(k,x){change({[k]:x});$('modal').close()}
+function pick(k,x){change(k=='cups'?{cups:x,phones:true}:{[k]:x});$('modal').close()}
 function grid(key,items){return '<div class=grid>'+items.map((x,i)=>'<button title="'+x+'" class="tile '+(s[key]==i?'selected':'')+'" onclick="change({'+key+':'+i+'})"><canvas width=240 height=240></canvas>'+(key=='hair'?'':x)+(s[key]==i?'<span class=mark>'+ic('check')+'</span>':'')+'</button>').join('')+'</div>'}
 function mode(i){t=0;change({head:i==1,side:i==2,action:i==2&&!s.side&&!s.action?1:s.action});run(true)}
+$('styleChoice').onchange=e=>change({pixel:+e.target.value})
 function render(){
+$('styleChoice').value=s.pixel
+let stage=$('stage'),res=s.pixel||1100
+if(stage.width!=res)stage.width=stage.height=res
+stage.classList.toggle('pixelated',!!s.pixel)
+
 document.getElementById('scene').classList.toggle('moving',!!(s.side&&s.travel))
 $('undo').disabled=!past.length;$('redo').disabled=!future.length
 $('scene').style.backgroundColor=s.bg||'white';$('scene').classList.toggle('transparent',!s.bg);let chip=$('back').firstChild;chip.style.background=s.bg;chip.className=s.bg?'':'transparent'
@@ -19,10 +25,31 @@ document.querySelector('nav').innerHTML=['Hair','Face','Clothes','Extras'].map((
 $('panel').innerHTML=[
 '<h3>Hairstyle</h3>'+grid('hair',['Fluffy','Side sweep','Spiky','Bob','Crop','Long','Curtains','Bun','Puffs'])+'<h3>Hair color</h3>'+palette('color',hairColors),
 '<h3>Emotion</h3>'+grid('face',['Smile','Joy','Surprise','Sad','Angry','Wink'])+'<h3>Skin tone</h3>'+palette('skin',skins),
-'<h3>Outfit</h3>'+grid('outfit',['Hoodie','T-shirt','Shirt','Stripes','Overalls','Coder'])+'<h3>Clothing color</h3>'+palette('shirt',shirts),
-'<h3>Spectacles</h3>'+grid('glasses',['None','Round','Square','Gold','Cat-eye','Shades'])+'<h3>Accessories</h3>'+['phones','frog','shadow'].map((x,i)=>'<label class=toggle>'+ic(['headphones','smile','circle-dashed'][i])+['Headphones','Frog buddy','Ground shadow'][i]+'<input type=checkbox '+(s[x]?'checked':'')+' onchange="change({'+x+':this.checked})"></label>').join('')][tab]
+'<h3>Outfit</h3>'+grid('outfit',['Hoodie','T-shirt','Shirt','Stripes','Overalls','Coder'])+'<h3>Clothing color</h3>'+palette('shirt',shirts)+'<h3>Shirt logo</h3><input hidden id=file type=file accept="image/png,image/jpeg,image/webp"><div class=row><button id=upload class=upload>'+ic('upload')+(s.logoImage?'Replace logo':'Upload logo')+'</button>'+(s.logoImage?'<button title="Remove logo" onclick="change({logoImage:null})">'+ic('trash-2')+'</button>':'')+'</div><p class=guide id=guide>PNG, JPG or WebP up to 5 MB and 4096 px per side. A square 512 × 512 transparent PNG with a simple, bold mark works best.</p>',
+'<h3>Headphone color</h3>'+palette('cups',[green,'#252824','#ebe6d8','#f6c849','#d96151','#5182b2','#9984cc','#f297a6'])+'<h3>Spectacles</h3>'+grid('glasses',['None','Round','Square','Gold','Cat-eye','Shades'])+'<h3>Accessories</h3>'+['phones','frog','shadow'].map((x,i)=>'<label class=toggle>'+ic(['headphones','smile','circle-dashed'][i])+['Headphones','Frog buddy','Ground shadow'][i]+'<input type=checkbox '+(s[x]?'checked':'')+' onchange="change({'+x+':this.checked})"></label>').join('')][tab]
 document.querySelectorAll('#panel canvas').forEach((el,i)=>draw(el.getContext('2d'),{...s,action:0,phones:false,glasses:0,frog:false,head:false,bg:'',[['hair','face','outfit','glasses'][tab]]:i},0,['hair','face','clothes','extras'][tab]))
+if(tab==2){
+ $('upload').onclick=()=>$('file').click()
+ $('file').onchange=uploadLogo
+ if(s.logoImage){let preview=document.createElement('img');preview.className='previewLogo';preview.alt='Current logo';preview.src=s.logoImage.src;$('upload').before(preview)}
+}
 icons()}
+async function uploadLogo(e){
+ let file=e.target.files[0];if(!file)return
+ e.target.value=''
+ let guide=$('guide')
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5242880){guide.textContent='Choose a PNG, JPG or WebP file under 5 MB.';return}
+ let url=URL.createObjectURL(file)
+ try{
+ let img=new Image();img.src=url;await img.decode()
+ if(Math.max(img.naturalWidth,img.naturalHeight)>4096){guide.textContent='Please resize to 4096 px or less per side.';return}
+ let el=document.createElement('canvas'),scale=Math.min(1,512/Math.max(img.width,img.height))
+ el.width=Math.max(1,Math.round(img.width*scale));el.height=Math.max(1,Math.round(img.height*scale))
+ el.getContext('2d').drawImage(img,0,0,el.width,el.height)
+ let logoImage=new Image();logoImage.src=el.toDataURL();await logoImage.decode()
+ change({logoImage,head:false})
+ }catch{guide.textContent='Could not read that image. Try another PNG, JPG or WebP.'}finally{URL.revokeObjectURL(url)}
+}
 $('undo').onclick=()=>{future.push(s);s=past.pop();render()};$('redo').onclick=()=>{past.push(s);s=future.pop();render()}
 $('edit').onclick=()=>$('name').select()
 const rnd=n=>Math.floor(Math.random()*n)
