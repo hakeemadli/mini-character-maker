@@ -1,3 +1,13 @@
+const profiles=[
+'-83 34 Q-106 14 -94 -15 Q-110 -43 -86 -53 Q-85 -85 -53 -86 Q-30 -111 -3 -99 C22 -114 49 -109 59 -87 Q88 -88 91 -64 Q115 -37 84 -17 Q68 -14 59 -36 Q38 -14 18 -25 Q4 -9 -12 -13 L-36 20 Q-61 49 -83 34Z',
+'-78 36 C-145 -98 36 -151 88 -60 Q105 -44 87 -17 Q66 -19 61 -48 Q36 -18 -5 -15 Q-25 47 -78 36Z',
+'-81 36 L-106 2 L-94 -7 L-120 -44 L-92 -43 L-108 -78 L-65 -71 L-65 -101 L-27 -85 L-4 -115 L9 -92 L59 -110 L52 -86 L100 -89 L85 -57 L111 -43 L84 -19 L63 -41 L33 -19 L24 -37 L-12 -13 L-40 32Z',
+'-94 52 Q-112 -110 3 -100 Q81 -102 89 -29 H59 L53 -43 L49 -29 H11 L4 52Z',
+'-76 32 C-137 -105 65 -135 87 -42 L83 -25 Q36 -46 -6 -24 L-38 24Z',
+'-105 93 Q-89 41 -96 -13 Q-97 -109 5 -100 Q92 -96 90 -22 Q70 -29 54 -55 Q38 -26 11 -23 Q-9 12 -4 85 Q-53 102 -105 93Z',
+'-83 33 Q-126 -87 -29 -100 Q12 -106 38 -87 Q91 -98 93 -29 Q59 -15 42 -60 Q30 -22 -9 -17 L-30 20 Q-66 48 -83 33Z',
+'-78 32 C-126 -6 -88 -96 -22 -92 Q78 -107 85 -30 Q51 -26 27 -57 Q10 -33 -14 -21 L-35 24Z',
+'-74 36 Q-108 1 -87 -56 Q-66 -100 -4 -93 Q75 -97 91 -25 L60 -33 Q38 -48 26 -64 Q7 -24 -13 -17 L-37 28Z']
 const ink='#161f1b',green='#36835a',lime='#a7dc71',milk='#fff9e9'
 const hairs=[
 'M-78 14 Q-100 4 -90 -22 C-105 -44 -87 -68 -69 -68 Q-74 -94 -38 -94 C-16 -117 7 -106 16 -99 C51 -120 73 -99 72 -81 C107 -72 99 -43 94 -39 Q107 -14 78 11 L65 -22 Q47 -21 39 -41 Q15 -16 -11 -27 Q-34 -8 -55 -23 L-68 12Z',
@@ -20,7 +30,8 @@ function E(x,y,u,z,...args){let p=new Path2D;p.ellipse(x,y,u,z,0,0,7);paint(p,..
 function local(x,y,rot,fn){c.save();c.translate(x,y);c.rotate(rot);fn();c.restore()}
 function frog(x,y,z){local(x,y,0,()=>{c.scale(z,z);P('-25 2 Q-25 -6 -19 -9 C-20 -22 -4 -23 -3 -14 L4 -14 C7 -24 21 -21 20 -9 Q36 14 1 14 Q-26 15 -25 2Z',lime,3.5);for(let d of [-12,12])E(d,-10,2.6,3,ink,0);P('-5 2 Q0 7 6 2',null,2.5)})}
 if(!offset&&!part&&s.bg){c.fillStyle=s.bg;c.fillRect(0,0,400,400)}
-let side=s.side&&!part,travel=side&&s.travel,dx=travel?400*t:0
+let o=s.outfit,sleeve=[6,8].includes(o)?milk:o==11?'#30453f':g
+let side=s.side,travel=side&&!part&&s.travel,dx=travel?400*t:0
 c.translate(200,0)
 if(side){c.scale(s.left?-1:1,1);c.translate(dx+offset,0)}
 function arm(d){
@@ -30,15 +41,18 @@ let bend=wave?.79+.34*Math.sin(2*r):side?(a==2?1.32:.65):a==5?.86:-.27
 local(side?(wave?27:d*-10):d*40,229,-(side?1:d)*upper,()=>{
  if(!side)c.scale(d,1)
  if(wave)c.scale(1,1.24)
- let ex=32*Math.sin(bend),ey=32+32*Math.cos(bend), short=s.outfit==1
+ let ex=32*Math.sin(bend),ey=32+32*Math.cos(bend), short=o==1||o==7
  let path='0 0 L0 20 Q0 32 '+(ex*.36)+' '+(32+(ey-32)*.36)+' L'+ex+' '+ey
- P(path,null,32);P(path,null,23,short?k:g)
+ P(path,null,32);P(path,null,23,short?k:sleeve)
  if(short){P('0 0 V24',null,35);P('0 0 V19',null,26,g);P('-14 23 H14',null,4)}
- if(side&&d==1){if(wave)E(0,-5,14,12,g,0);else E(0,0,17.5,18,g,0)}
+ if(side&&d==1){if(wave)E(0,-5,14,12,sleeve,0);else E(0,0,17.5,18,sleeve,0)}
+ if(o==6||o==7||o==10||o==3)P('-11 12 H11 M-11 19 H11',null,4,o==6?g:milk)
+ if(o==9)P('-11 18 H11',null,7,'#ffdc65')
  local(ex,ey,-bend,()=>{
- if(wave)P('-10 0 Q-25 6 -19 12 L-13 11 L-12 23 Q-10 31 -5 24 L-4 28 Q1 33 4 26 Q11 31 12 22 L12 1Z',k,4)
+ if(side&&wave)P('-8 0 L-9 20 Q-6 33 1 26 Q8 31 9 20 L10 0Z',k,4)
+ else if(wave)P('-10 0 Q-25 6 -19 12 L-13 11 L-12 23 Q-10 31 -5 24 L-4 28 Q1 33 4 26 Q11 31 12 22 L12 1Z',k,4)
  else{E(0,5,13,14,k,4);P('-11 10 Q-16 1 -7 1',k,3)}
- if(!short)P('-14 -12 H14 V-3 H-14Z',g,4)
+ if(!short)P('-14 -12 H14 V-3 H-14Z',o==6?g:sleeve,4)
  })
 })}
 function lens(x){
@@ -55,7 +69,7 @@ else P('-8 7 Q0 3 8 7 M60 4 L80 -2 M-60 4 L-80 -2',null,lw,line)
 }
 if(part=='hair'){c.scale(1.68,1.68);c.translate(0,18)}
 else if(part=='face'||part=='extras'){c.scale(1.42,1.42);c.translate(0,24)}
-else if(part=='clothes'){c.scale(2.16,2.16);c.translate(0,-169)}
+else if(part=='clothes'){c.scale(2.58,2.58);c.translate(0,-174)}
 else if(head){c.scale(1.51,1.51);c.translate(0,4)}
 if(!part&&a==4){c.translate(0,39);c.scale(.90,.90)}
 if(!part&&!head&&s.shadow)E(0,364,85-j*21,9,'#19392922',0)
@@ -64,43 +78,64 @@ c.translate(0,y)
 for(let d of [-1,1]){
 let stride=side?(m?d*v*(a==2?56:39):d*12):d*(6+j*27)+(m?v*13:0)
 let lift=m?Math.max(0,d*Math.cos(r*(a==2?3:2)))*(a==2?32:19):0
-let x=side?0:d*20,foot=x+stride,fy=350-lift-(m?y:0)-Math.abs(stride)*(side&&m?.22:0)
+let x=side?d*3:d*20,foot=x+stride,fy=350-lift-(m?y:0)-Math.abs(stride)*(side&&m?.22:0)
 let leg=x+' 280 L'+(x+stride*.47+(side?lift*.8:0))+' '+(314-lift*.35)+' L'+foot+' '+(fy-10)
 P(leg,null,37);P(leg,null,28,side&&d<0?'#1f2b28':'#30453f')
 local(foot,fy,side?-stride*.006:0,()=>{
  if(!side)c.scale(d,1)
  P('-14 -16 H14 V0 H-14Z',milk,4)
  P('-17 -7 Q-6 -3 11 -9 Q30 -6 31 7 Q32 15 22 15 H-14 Q-22 14 -17 -7Z',milk)
+ if(side)P('-10 -2 H0 L6 2',null,4,g)
  P('-17 6 H30 M12 -6 L9 -1 M20 -4 L17 0',null,3)
 })}
 arm(-1);if(!side)arm(1)
-c.save();if(side)c.scale(.80,1)
-if(s.outfit==0)P('-48 226 Q-70 187 -23 196 L24 196 Q67 192 47 226Z',g)
-P('-43 224 Q-36 200 0 207 Q35 201 43 224 L50 285 Q49 297 0 297 Q-51 297 -49 285Z',g)
-if(!side)for(let d of [-1,1])E(40*d,229,11.5,11,g,0)
-P('-45 280 Q0 287 47 280',null,3)
-if(s.outfit==0){P('-28 208 Q0 245 28 208',k,4);P('-18 224 v16 M18 224 v16',null,4,milk);}
-if(s.outfit==1)P('-24 211 Q0 246 24 211',k)
-if(s.outfit==2){P(s.logoImage?'0 220 V235 M0 278 V294':'0 220 V294',null,4);P('-31 211 L-20 239 L0 221 L21 239 L33 211',milk,4);if(!s.logoImage)E(10,249,3,3,milk,0)}
-if(s.outfit==3)for(let yy of [234,255,276])P('-42 '+yy+' h84',null,9,milk)
-if(s.outfit==4){P('-25 212 L-25 243 H26 V212 M-44 243 H46',null,9,ink);}
-if(side){c.translate(32,0);c.transform(.48,-.06,.065,1,-16.6,0)}
+c.save()
+const coat=o==9, puff=o==11, wide=coat||puff
+if(side){
+ if(o==0||coat)P('-29 241 Q-63 234 -59 204 Q-56 188 -14 199 L6 215Z',g)
+ if(o==0||coat)P('-49 211 Q-43 226 -27 225',null,3)
+}else if(o==0||coat)P('-48 226 Q-70 187 -23 196 L24 196 Q67 192 47 226Z',g)
+let outline=side?(coat?'-35 227 Q-28 199 18 207 Q35 215 37 246 L46 307 Q9 315 -51 308Z':puff?'-40 225 Q-26 201 23 209 Q48 219 44 247 Q53 263 45 274 Q52 300 32 300 H-35 Q-55 296 -45 274 Q-56 261 -45 247Z':'-33 222 Q-24 203 16 207 Q35 211 38 241 L41 284 Q43 295 32 296 Q-12 300 -39 292 Q-43 283 -33 222Z'):(coat?'-43 224 Q0 181 43 224 L59 306 Q0 318 -59 306Z':puff?'-46 222 Q0 190 46 222 L54 245 Q64 259 54 273 Q66 302 42 302 H-42 Q-66 302 -54 273 Q-64 259 -54 245Z':'-43 224 Q-36 200 0 207 Q35 201 43 224 L50 285 Q49 297 0 297 Q-51 297 -49 285Z')
+P(outline,g)
+c.save();c.clip(new Path2D('M'+outline))
+if(!wide)P(side?'-44 276 Q-12 286 44 282':'-49 280 Q0 287 49 280',null,3)
+if(o==3||puff)for(let yy of (puff?[243,270,294]:[234,255,276]))P('-56 '+(yy-5)+' q'+(side?36:56)+' 12 112 0',null,puff?4:9,puff?ink:milk)
+if(o==4){P(side?'-43 248 L2 246 L6 205 H19 L15 245 L44 241 V302 H-45Z':'-52 243 H-31 V205 H-19 V243 H19 V205 H31 V243 H52 V303 H-52Z','#30453f',4);for(let x of side?[10]:[-25,25])E(x,242,3,3,'#ffc959',0)}
+if(o==6||o==7)P(side?'-46 284 Q-20 293 48 288':'-50 287 Q0 295 50 287',null,5,milk)
+if(o==7)P(side?'-34 214 L-22 298':'-40 218 L-36 300 M40 218 L36 300',null,8,milk)
+if(o==10)P(side?'-41 200 L-38 240 L-4 242 L2 205Z':'-48 204 L0 251 L48 204',milk,4)
+if(coat)P(side?'-33 267 L-2 269 L-4 293 L-36 290Z M-33 274 L-3 276':'-46 267 H-22 V291 H-46Z M22 267 H46 V291 H22Z M-46 275 H-22 M22 275 H46',g,3)
+if(side)c.transform(.405,-.085,.08,1,4.5,0)
+if(o==0||o==1||o==3||o==5||o==7)P('-27 206 Q0 246 27 206',k,4,o==7?milk:ink)
+if(o==0)P('-18 224 v16 M18 224 v16',null,4,milk)
+if([2,6,9,11].includes(o)){
+ P(s.logoImage?'0 220 V235 M0 278 V311':'0 220 V311',null,side?6:4)
+ if(!s.logoImage&&!puff)for(let yy of [243,262,281])E(-9,yy,3.5,3.5,coat?'#ffcf57':milk,0)
+}
+if(o==2||coat)P('-37 204 L-20 239 L0 221 L21 239 L37 204',coat?g:milk,4)
+if(o==6||puff)P('-36 207 Q0 251 36 207',null,8,o==6?milk:ink)
+if(o==7&&!s.logoImage)local(0,0,0,()=>{if(side&&s.left)c.scale(-1,1);P('-21 241 H-3 L-16 271 M8 241 H23 V270 H8Z',null,5,milk)})
+if(o==8){P('-35 204 L0 250 L35 204Z',milk,4);P('-9 214 L0 241 L9 214Z','#c7473e',2);P('-39 219 L0 262 L39 219',null,4,milk)}
+if(o==10){P('-40 208 L0 246 L40 208 L27 205 L0 230 L-27 205Z',milk,3);P('-5 239 L-16 266 L0 257 L15 266 L6 239Z','#d74c42',3)}
 if(s.logoImage){
- let img=s.logoImage,ratio=Math.min(48/img.width,36/img.height)
+ let img=s.logoImage,ratio=Math.min(46/img.width,(o==8||o==10?23:34)/img.height)
  let W=img.width*ratio,H=img.height*ratio
- local(0,s.outfit==4?262:257,0,()=>{if(side&&s.left)c.scale(-1,1);c.drawImage(img,-W/2,-H/2,W,H)})
-}else if(s.outfit==0)frog(0,256,.66)
-else if(s.outfit==4)frog(0,263,.5)
-else if(s.outfit==5){P('-31 250 L-16 241 M-31 250 L-16 259 M8 236 L-7 265 M18 241 L33 250 L18 259',null,5,milk)}
+ local(0,o==8||o==10?273:o==4?264:257,0,()=>{if(side&&s.left)c.scale(-1,1);c.drawImage(img,-W/2,-H/2,W,H)})
+}else if(o==0)frog(0,256,.66)
+else if(o==4)frog(0,265,.54)
+else if(o==5)P('-31 250 L-16 241 M-31 250 L-16 259 M8 236 L-7 265 M18 241 L33 250 L18 259',null,5,milk)
+else if(o==6)P('-21 244 L-17 253 L-7 254 L-15 260 L-13 270 L-21 265 L-30 270 L-28 260 L-36 254 L-25 253Z','#ffcf57',2)
+c.restore()
+if(!side&&sleeve==g)for(let d of [-1,1])E(40*d,229,11.5,11,g,0)
 c.restore();if(side)arm(1);c.translate(0,-y)}
 if(part!='clothes')local(a==5?12*b:0,143+y+(a==6?6*Math.sin(2*r):0),a==5?.2*b:a==3?-.09+.05*b:.035*v,()=>{
 let hp=s.phones,style=s.hair
-if(style==7)E(0,-91,39,30,h)
-if(style==8)for(let d of [-1,1])E(79*d,-68,34,34,h)
+if(style==7)E(side?-62:0,side?-78:-91,39,30,h)
+if(style==8)for(let d of side?[-1]:[-1,1])E(79*d,-68,34,34,h)
 if(part!='hair'){
 if(!side)for(let d of [-1,1])E(d*81,14,18,20,k)
 P('-82 -23 C-90 48 -56 69 0 69 C61 69 91 37 81 -25 Q73 -86 0 -82 Q-78 -84 -82 -23Z',k,6)
-if(side){P('79 3 Q100 11 79 18',k,5);E(-22,10,15,18,k,4)}
+if(side)P('79 3 Q100 11 79 18',k,5)
 for(let d of side?[1]:[-1,1]){
 let x=side?58:34*d
 E(49*d,28,12,6,'#fa897b88',0)
@@ -116,8 +151,8 @@ else if(s.grid==64)P(f==3||f==4?'-12 37 L-6 31 H6 L12 37':'-12 30 L-6 36 H6 L12 
 else P('-11 31 q11 '+(f==3||f==4?-11:13)+' 22 0',null,5)
 c.restore()
 }
-if(side&&part!="hair")P("-79 -44 L-34 -47 L-33 15 Q-63 51 -78 28 Q-96 -6 -79 -44Z",h)
-P(hairs[style].slice(1),h,6)
+P(side?profiles[style]:hairs[style].slice(1),h,6)
+if(side&&!hp&&part!='hair'){E(-22,10,15,18,k,4);P('-28 12 Q-27 2 -19 8',null,3)}
 P('-58 -61 Q-51 -70 -41 -69 M-30 -73 l3 -1',null,6,'#ffffff24')
 if(hp&&part!='hair'){
 if(side){P('-24 6 Q-36 -67 14 -98',null,18);P('-24 6 Q-36 -67 14 -98',null,7,cups);E(-25,6,33,36,cups);E(-28,6,25,28,cups);P('-41 -5 q4 -7 11 -8',null,4,'#ffffff80')}else{
@@ -125,6 +160,9 @@ P('-94 6 C-112 -133 110 -133 94 5',null,17);
 P('-94 6 C-112 -133 110 -133 94 5',null,7,cups)
 for(let d of [-1,1])local(d*90,6,d*.08,()=>{E(0,0,22,33,cups,5);E(6*d,-1,15,27,cups,4);P((6*d)+' -16 v8',null,4,'#ffffff80')})}
 }
-if(s.frog&&part!='hair')frog(0,-107,1.13)
+if(s.frog&&part!='hair'){
+ if(side)local(4,-109,0,()=>{P('-26 8 Q-30 -10 0 -13 Q5 -26 18 -16 Q24 -12 21 -6 Q40 5 19 11 H-19Z',lime,4);E(12,-10,3,4,ink,0);P('16 2 Q23 5 28 0',null,3);E(-15,5,12,7,lime,3)})
+ else frog(0,-107,1.13)
+}
 })
 c.restore();if(travel&&!offset&&t>.14)draw(c,s,t,part,-400)}

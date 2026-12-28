@@ -25,9 +25,9 @@ document.querySelector('nav').innerHTML=['Hair','Face','Clothes','Extras'].map((
 $('panel').innerHTML=[
 '<h3>Hairstyle</h3>'+grid('hair',['Fluffy','Side sweep','Spiky','Bob','Crop','Long','Curtains','Bun','Puffs'])+'<h3>Hair color</h3>'+palette('color',hairColors),
 '<h3>Emotion</h3>'+grid('face',['Smile','Joy','Surprise','Sad','Angry','Wink'])+'<h3>Skin tone</h3>'+palette('skin',skins),
-'<h3>Outfit</h3>'+grid('outfit',['Hoodie','T-shirt','Shirt','Stripes','Overalls','Coder'])+'<h3>Clothing color</h3>'+palette('shirt',shirts)+'<h3>Shirt logo</h3><input hidden id=file type=file accept="image/png,image/jpeg,image/webp"><div class=row><button id=upload class=upload>'+ic('upload')+(s.logoImage?'Replace logo':'Upload logo')+'</button>'+(s.logoImage?'<button title="Remove logo" onclick="change({logoImage:null})">'+ic('trash-2')+'</button>':'')+'</div><p class=guide id=guide>PNG, JPG or WebP up to 5 MB and 4096 px per side. A square 512 × 512 transparent PNG with a simple, bold mark works best.</p>',
+'<h3>Outfit</h3>'+grid('outfit',['Hoodie','T-shirt','Shirt','Stripes','Overalls','Coder','Varsity','Jersey','Vest','Raincoat','Sailor','Puffer'])+'<h3>Clothing color</h3>'+palette('shirt',shirts)+'<h3>Shirt logo</h3><input hidden id=file type=file accept="image/png,image/jpeg,image/webp"><div class=row><button id=upload class=upload>'+ic('upload')+(s.logoImage?'Replace logo':'Upload logo')+'</button>'+(s.logoImage?'<button title="Remove logo" onclick="change({logoImage:null})">'+ic('trash-2')+'</button>':'')+'</div><p class=guide id=guide>PNG, JPG or WebP up to 5 MB and 4096 px per side. A square 512 × 512 transparent PNG with a simple, bold mark works best.</p>',
 '<h3>Headphone color</h3>'+palette('cups',[green,'#252824','#ebe6d8','#f6c849','#d96151','#5182b2','#9984cc','#f297a6'])+'<h3>Spectacles</h3>'+grid('glasses',['None','Round','Square','Gold','Cat-eye','Shades'])+'<h3>Accessories</h3>'+['phones','frog','shadow'].map((x,i)=>'<label class=toggle>'+ic(['headphones','smile','circle-dashed'][i])+['Headphones','Frog buddy','Ground shadow'][i]+'<input type=checkbox '+(s[x]?'checked':'')+' onchange="change({'+x+':this.checked})"></label>').join('')][tab]
-document.querySelectorAll('#panel canvas').forEach((el,i)=>draw(el.getContext('2d'),{...s,action:0,phones:false,glasses:0,frog:false,head:false,bg:'',[['hair','face','outfit','glasses'][tab]]:i},0,['hair','face','clothes','extras'][tab]))
+document.querySelectorAll('#panel canvas').forEach((el,i)=>draw(el.getContext('2d'),{...s,action:0,travel:false,phones:false,glasses:0,frog:false,head:false,bg:'',[['hair','face','outfit','glasses'][tab]]:i},0,['hair','face','clothes','extras'][tab]))
 if(tab==2){
  $('upload').onclick=()=>$('file').click()
  $('file').onchange=uploadLogo
@@ -53,7 +53,7 @@ async function uploadLogo(e){
 $('undo').onclick=()=>{future.push(s);s=past.pop();render()};$('redo').onclick=()=>{past.push(s);s=future.pop();render()}
 $('edit').onclick=()=>$('name').select()
 const rnd=n=>Math.floor(Math.random()*n)
-$('random').onclick=()=>change({hair:rnd(9),face:rnd(6),outfit:rnd(6),shirt:shirts[rnd(8)],color:hairColors[rnd(8)],phones:!!rnd(2),frog:!!rnd(2),glasses:rnd(6)})
+$('random').onclick=()=>change({hair:rnd(9),face:rnd(6),outfit:rnd(12),shirt:shirts[rnd(8)],color:hairColors[rnd(8)],phones:!!rnd(2),frog:!!rnd(2),glasses:rnd(6)})
 function run(x){playing=x;$('play').innerHTML=ic(x?'pause':'play');$('play').title=x?'Pause':'Play';icons();$('play').firstChild.style.fill='currentColor'}
 $('play').onclick=()=>{if(t>=1)t=0;run(!playing)};$('seek').oninput=e=>{if(playing)run(false);t=e.target.value/1000}
 $('loop').onclick=()=>{$('loop').classList.toggle('active',repeat=!repeat)}
