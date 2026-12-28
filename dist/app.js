@@ -113,6 +113,57 @@ if (document.querySelector('meta[name=mini-presets]')) {
   }).catch(console.error)
 }
 const modal=$('modal')
+const linkMcp = document.createElement('button')
+linkMcp.id = 'linkMcp'
+linkMcp.title = 'Link MCP'
+linkMcp.setAttribute('aria-label', 'Link MCP')
+linkMcp.setAttribute('aria-haspopup', 'dialog')
+linkMcp.innerHTML = ic('link-2') + '<span>Link MCP</span>'
+$('exportBtn').before(linkMcp)
+icons()
+linkMcp.onclick = () => {
+  const setup = document.querySelector('meta[name=mini-presets]')?.content
+  const config = setup && JSON.parse(decodeURIComponent(setup))
+  modal.onchange = null
+  openBox('Link MCP', `<div id="mcpSetup">
+    <p>Let a trusted AI agent use saved characters and logos to render scenes from your script.</p>
+    ${config ? `
+      <h3>1. Add Mini Studio to your agent</h3>
+      <p>Keep this server running. In your agent’s MCP settings, add a local <b>stdio</b> server. Run the agent in the same environment as Mini Studio.</p>
+      <p>For clients using <code>mcpServers</code>, merge this entry into your existing JSON. Other clients can use the command, arguments and environment below.</p>
+    ` : `
+      <h3>1. Start the local server</h3>
+      <p>This standalone editor has no MCP connection. With Node.js 24 installed, run these commands in the project folder:</p>
+    `}
+    <textarea id="mcpText" readonly spellcheck="false" rows="${config ? 9 : 3}" aria-label="${config ? 'MCP configuration' : 'Setup commands'}"></textarea>
+    <button id="copyMcp" class="primary">${ic('copy')}Copy ${config ? 'configuration' : 'commands'}</button>
+    <p id="mcpNotice" role="status"></p>
+    ${config ? `
+      <h3>2. Verify the connection</h3>
+      <p>Reload your agent and ask it to call <code>list_characters</code>. You should see <code>default</code> and any saved IDs.</p>
+      <h3>3. Try a scene</h3>
+      <p>Use the folder button to save your design, then replace <code>default</code> with its ID.</p>
+      <p class="example">“Use Mini Studio to render my default character waving happily for two seconds. Return a transparent GIF.”</p>
+    ` : `
+      <h3>2. Open the local editor</h3>
+      <p>Keep the terminal open. Visit <a href="http://127.0.0.1:8787/" target="_blank" rel="noopener noreferrer">Mini Studio on this computer</a> and click <b>Link MCP</b> for your configuration. Unsaved designs stay in this tab.</p>
+    `}
+  </div>`)
+  const text = $('mcpText'), notice = $('mcpNotice')
+  text.value = config
+    ? JSON.stringify({mcpServers:{'mini-character-maker':config}}, null, 2)
+    : 'npm ci\nnpx playwright install chromium\nnpm start'
+  $('copyMcp').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(text.value)
+      notice.textContent = 'Copied to clipboard.'
+    } catch {
+      text.focus()
+      text.select()
+      notice.textContent = 'Copy the selected text with Ctrl+C or ⌘C.'
+    }
+  }
+}
 function openBox(title,html){modal.innerHTML='<div class=row><h2>'+title+'</h2><div class=sp></div><button title=Close onclick="modal.close()">'+ic('x')+'</button></div>'+html;icons();modal.showModal()}
 $('back').onclick=()=>openBox('Background','<h3>Color or transparency</h3>'+palette('bg',bgs)+'<p>The preview grid is hidden in exports.</p>')
 $('exportBtn').onclick=()=>openBox('Export animation','<h3>Format</h3><select id=fmt><option>Sprite sheet (PNG)</option><option>Animated GIF</option><option>MP4 video</option></select><h3>Frame size</h3><select id=size><option>256</option><option selected>512</option><option>768</option></select><h3>Frames per second</h3><select id=fps><option>8</option><option selected>12</option><option>24</option></select><p id=info></p><button class=primary id=save>Download</button>')||setup()

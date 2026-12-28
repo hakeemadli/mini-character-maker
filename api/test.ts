@@ -50,6 +50,14 @@ test('editor → preset → MCP → local renderer and downloads', { timeout: 90
   const page = await browser.newPage()
   page.setDefaultTimeout(7000)
   await page.goto(origin)
+  await page.getByRole('button', { name: 'Link MCP' }).click()
+  const settings = JSON.parse(await page.inputValue('#mcpText')).mcpServers['mini-character-maker']
+  assert.equal(settings.env.MINI_PORT, new URL(origin).port)
+  await page.context().grantPermissions(['clipboard-write', 'clipboard-read'])
+  await page.click('#copyMcp')
+  await page.getByText('Copied to clipboard.').waitFor()
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.inputValue('#mcpText'))
+  await page.keyboard.press('Escape')
   await page.selectOption('#styleChoice', '64')
   await page.click('[title=Spiky]')
   await page.getByText('Clothes', { exact: true }).click()
@@ -70,13 +78,7 @@ test('editor → preset → MCP → local renderer and downloads', { timeout: 90
   await page.waitForSelector('[title=Spiky].selected')
   assert.equal(await page.inputValue('#styleChoice'), '64')
   const client = new Client({ name: 'test', version: '1' })
-  await client.connect(
-    new StdioClientTransport({
-      command: process.execPath,
-      args: ['api/mcp.ts'],
-      env: { MINI_PORT: new URL(origin).port },
-    }),
-  )
+  await client.connect(new StdioClientTransport(settings))
   t.after(() => client.close())
   assert.equal((await client.listTools()).tools.length, 7)
   async function call(name: string, args: Record<string, unknown>) {

@@ -33,11 +33,16 @@ app.use((req, res, next) => {
   next()
 })
 app.use('/api/v1', express.json({ limit: '2mb' }), api)
-const editor = (await readFile(join(root, 'dist/index.html'), 'utf8')).replace(
-  '<title>',
-  '<meta name=mini-presets><title>',
-)
-app.get(['/', '/index.html'], (_, res) => res.send(editor))
+const editor = await readFile(join(root, 'dist/index.html'), 'utf8')
+app.get(['/', '/index.html'], (req, res) => {
+  const config = {
+    command: process.execPath,
+    args: [join(root, 'api', 'mcp.ts')],
+    env: { MINI_PORT: String(req.socket.localPort) },
+  }
+  const setup = encodeURIComponent(JSON.stringify(config))
+  res.send(editor.replace('<title>', `<meta name=mini-presets content="${setup}"><title>`))
+})
 app.use(express.static(join(root, 'dist')))
 api.get('/capabilities', (_, res) => res.json(capabilities))
 api.get('/characters', async (_, res) => {

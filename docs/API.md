@@ -28,6 +28,8 @@ Copy the [example](../examples/storyboard.json) and change `character` to your s
 
 ## MCP
 
+Click **Link MCP** beside Export in the local editor to copy the settings with your actual Node executable, script path and port. Use the same environment for both processes (for example, both in WSL). Reload the client and ask it to call `list_characters` to verify the connection.
+
 Add this stdio server to your agent's MCP configuration, replacing the path with the absolute path on the machine running Mini Studio. The HTTP server must also be running.
 
 ```json
