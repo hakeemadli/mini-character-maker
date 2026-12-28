@@ -34,24 +34,41 @@ let o=s.outfit,sleeve=[6,8].includes(o)?milk:o==11?'#30453f':g
 let side=s.side,travel=side&&!part&&s.travel,dx=travel?400*t:0
 c.translate(200,0)
 if(side){c.scale(s.left?-1:1,1);c.translate(dx+offset,0)}
+function waveArm(){
+ const beat=Math.sin(2*r), ox=side?-8:40, elbow=side?58:84
+ const wx=(side?113:129)+beat*4, wy=side?199:198
+ const short=o==1||o==7
+ const path=ox+' 229 Q'+(elbow-4)+' 262 '+(elbow+10)+' 234 L'+wx+' '+wy
+ P(path,null,32);P(path,null,23,short?k:sleeve)
+ local(ox,229,side?.38:.46,()=>{
+  if(short){P('0 0 H27',null,34);P('0 0 H22',null,25,g);P('26 -14 V14',null,4)}
+  if(side)E(0,0,17,17,sleeve,0)
+  if([3,6,7,10].includes(o))P('11 -10 V10 M18 -10 V10',null,4,o==6?g:milk)
+  if(o==9)P('18 -10 V10',null,6,'#ffdc65')
+ })
+ local(wx,wy,(side?.18:.12)+beat*.35,()=>{
+  if(side)P('-9 5 Q-15 -4 -12 -20 Q-11 -34 -5 -32 L-4 -35 Q2 -39 4 -30 Q10 -33 10 -22 L10 -14 Q17 -22 19 -15 Q19 -6 10 4 Q1 9 -9 5Z',k,4)
+  else P('-10 5 Q-15 0 -22 -10 Q-26 -17 -20 -18 Q-17 -19 -13 -14 L-15 -27 Q-15 -35 -9 -33 L-6 -28 L-6 -36 Q-4 -42 1 -38 L3 -29 Q6 -39 11 -34 L12 -23 Q18 -30 19 -21 Q20 -5 11 5 Q0 10 -10 5Z',k,4)
+ })
+ if(!short)local(wx,wy,Math.atan2(wx-elbow-10,234-wy),()=>P('-14 1 H14 V11 H-14Z',o==6?g:sleeve,4))
+}
 function arm(d){
-let wave=a==3&&d==1, swing=side?-d*v*(a==2?1.15:.85):d*v*.52
-let upper=wave?1.49:a==5?1.05+d*b*.66:side?(m?swing-.42:-.24)+j: .58+(m?swing:0)+j*1.25
-let bend=wave?.79+.34*Math.sin(2*r):side?(a==2?1.32:.65):a==5?.86:-.27
-local(side?(wave?27:d*-10):d*40,229,-(side?1:d)*upper,()=>{
+if(a==3&&d==1)return waveArm()
+let swing=side?-d*v*(a==2?1.15:.85):d*v*.52
+let upper=a==5?1.05+d*b*.66:side?(m?swing-.42:-.24)+j: .58+(m?swing:0)+j*1.25
+let bend=side?(a==2?1.32:.65):a==5?.86:-.27
+local(side?d*-10:d*40,229,-(side?1:d)*upper,()=>{
  if(!side)c.scale(d,1)
- if(wave)c.scale(1,1.24)
+
  let ex=32*Math.sin(bend),ey=32+32*Math.cos(bend), short=o==1||o==7
  let path='0 0 L0 20 Q0 32 '+(ex*.36)+' '+(32+(ey-32)*.36)+' L'+ex+' '+ey
  P(path,null,32);P(path,null,23,short?k:sleeve)
  if(short){P('0 0 V24',null,35);P('0 0 V19',null,26,g);P('-14 23 H14',null,4)}
- if(side&&d==1){if(wave)E(0,-5,14,12,sleeve,0);else E(0,0,17.5,18,sleeve,0)}
+ if(side&&d==1){E(0,0,17.5,18,sleeve,0)}
  if(o==6||o==7||o==10||o==3)P('-11 12 H11 M-11 19 H11',null,4,o==6?g:milk)
  if(o==9)P('-11 18 H11',null,7,'#ffdc65')
  local(ex,ey,-bend,()=>{
- if(side&&wave)P('-8 0 L-9 20 Q-6 33 1 26 Q8 31 9 20 L10 0Z',k,4)
- else if(wave)P('-10 0 Q-25 6 -19 12 L-13 11 L-12 23 Q-10 31 -5 24 L-4 28 Q1 33 4 26 Q11 31 12 22 L12 1Z',k,4)
- else{E(0,5,13,14,k,4);P('-11 10 Q-16 1 -7 1',k,3)}
+ {E(0,5,13,14,k,4);P('-11 10 Q-16 1 -7 1',k,3)}
  if(!short)P('-14 -12 H14 V-3 H-14Z',o==6?g:sleeve,4)
  })
 })}
@@ -70,7 +87,7 @@ else P('-8 7 Q0 3 8 7 M60 4 L80 -2 M-60 4 L-80 -2',null,lw,line)
 if(part=='hair'){c.scale(1.68,1.68);c.translate(0,18)}
 else if(part=='face'||part=='extras'){c.scale(1.42,1.42);c.translate(0,24)}
 else if(part=='clothes'){c.scale(2.58,2.58);c.translate(0,-174)}
-else if(head){c.scale(1.51,1.51);c.translate(0,4)}
+else if(head){if(a==3){c.scale(1.36,1.36);c.translate(-21,16)}else{c.scale(1.51,1.51);c.translate(0,4)}}
 if(!part&&a==4){c.translate(0,39);c.scale(.90,.90)}
 if(!part&&!head&&s.shadow)E(0,364,85-j*21,9,'#19392922',0)
 if(!part||part=='clothes'){
