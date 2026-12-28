@@ -1,28 +1,32 @@
 const $=id=>document.getElementById(id),ic=n=>'<i data-lucide="'+n+'"></i>',icons=()=>lucide.createIcons(),hairColors=['#252824','#55382c','#955735','#d99450','#f1ce86','#bebbaf','#d48288','#7376b0'],skins=['#ffdfba','#ffefd9','#f4c69e','#e1a066','#bf7a53','#995739','#703c2b','#503124'],shirts=[green,'#f6c849','#d96151','#5182b2','#9984cc','#f297a6','#f9f4dc','#354043'],bgs=['#e5f2e6','#fff','#fff1c9','#fddede','#d9eafa','#e7def9','#00ff00',''],moves=['Idle','Walk','Run','Wave','Jump','Dance','Talk']
-let s={hair:0,color:hairColors[0],skin:skins[0],shirt:green,action:0,face:0,outfit:0,head:false,phones:true,frog:false,glasses:false,bg:bgs[0],shadow:true},past=[],future=[],tab=0,playing=true,t=0,z=1,repeat=true
+let s={hair:0,color:hairColors[0],skin:skins[0],shirt:green,action:0,face:0,outfit:0,head:false,phones:true,frog:false,glasses:0,side:false,travel:false,left:false,bg:bgs[0],shadow:true},past=[],future=[],tab=0,playing=true,t=0,z=1,repeat=true
 let l=$('logo').getContext('2d');l.translate(60,65);l.scale(2,2);l.lineWidth=4;l.strokeStyle=ink;l.fillStyle=lime;let shape=new Path2D('M-25 3 Q-26 -5 -20 -10 C-22 -24 -5 -26 -3 -16 H4 C9 -27 23 -22 21 -9 Q36 19 0 18 Q-26 19 -25 3Z');l.fill(shape);l.stroke(shape);l.fillStyle=ink;for(let d of [-12,12]){l.beginPath();l.arc(d,-10,3,0,7);l.fill();l.fillStyle='#f39877';l.beginPath();l.ellipse(d*1.3,4,4,2.5,0,0,7);l.fill();l.fillStyle=ink}l.lineWidth=2.6;l.stroke(new Path2D('M-7 1 Q-4 6 0 2 Q4 6 7 1'))
 function change(o){past.push(s);future=[];s={...s,...o};render()}
 function palette(key,arr){return '<div class=palette>'+arr.map(x=>'<button title="'+(x||'Transparent')+'" class="dot '+(s[key]==x?'selected ':'')+(x?'':'transparent')+'" style="'+(x?'background:'+x:'')+'" onclick="pick(\''+key+'\',\''+x+'\')"></button>').join('')+'<label class="dot rain"><input aria-label="Custom color" type=color value="'+(s[key]||'#ffffff')+'" onchange="pick(\''+key+'\',this.value)"></label></div>'}
 function pick(k,x){change({[k]:x});$('modal').close()}
 function grid(key,items){return '<div class=grid>'+items.map((x,i)=>'<button title="'+x+'" class="tile '+(s[key]==i?'selected':'')+'" onclick="change({'+key+':'+i+'})"><canvas width=240 height=240></canvas>'+(key=='hair'?'':x)+(s[key]==i?'<span class=mark>'+ic('check')+'</span>':'')+'</button>').join('')+'</div>'}
+function mode(i){t=0;change({head:i==1,side:i==2,action:i==2&&!s.side&&!s.action?1:s.action});run(true)}
 function render(){
+document.getElementById('scene').classList.toggle('moving',!!(s.side&&s.travel))
 $('undo').disabled=!past.length;$('redo').disabled=!future.length
-$('scene').style.backgroundColor=s.bg||'white';$('scene').className=s.bg?'':'transparent';let chip=$('back').firstChild;chip.style.background=s.bg;chip.className=s.bg?'':'transparent'
-$('modes').innerHTML=['Full body','Headshot'].map((x,i)=>'<button class="'+(i==s.head?'on':'')+'" onclick="change({head:'+!!i+'})">'+ic(i?'scan-face':'person-standing')+x+'</button>').join('')
+$('scene').style.backgroundColor=s.bg||'white';$('scene').classList.toggle('transparent',!s.bg);let chip=$('back').firstChild;chip.style.background=s.bg;chip.className=s.bg?'':'transparent'
+$('modes').innerHTML=['Full body','Headshot','Side scroll'].map((x,i)=>'<button class="'+(i==(s.side?2:+s.head)?'on':'')+'" onclick="mode('+i+')">'+ic(['person-standing','scan-face','footprints'][i])+x+'</button>').join('')
+$('direction').hidden=!s.side
+$('direction').innerHTML=['Left','Right'].map((x,i)=>'<button class="'+(s.left==!i?'on':'')+'" onclick="change({left:'+!i+'})">'+x+'</button>').join('')+'<select aria-label="Side movement" onchange="change({travel:!!this.selectedIndex})"><option>In place</option><option '+(s.travel?'selected':'')+'>Across frame</option></select>'
 $('actions').innerHTML=moves.map((x,i)=>'<button class="tile '+(s.action==i?'selected':'')+'" onclick="t=0;change({action:'+i+'});run(true)"><canvas width=180 height=180></canvas>'+x+'</button>').join('')
-document.querySelectorAll('#actions canvas').forEach((el,i)=>draw(el.getContext('2d'),{...s,action:i,bg:'',head:false},[0,.125,.085,.12,.25,.18,.06][i]))
+document.querySelectorAll('#actions canvas').forEach((el,i)=>draw(el.getContext('2d'),{...s,action:i,travel:false,bg:'',head:false},[0,.125,.085,.12,.25,.18,.06][i]))
 document.querySelector('nav').innerHTML=['Hair','Face','Clothes','Extras'].map((x,i)=>'<button class="'+(tab==i?'chosen':'')+'" onclick="tab='+i+';render()">'+ic(['scissors','smile','shirt','headphones'][i])+x+'</button>').join('')
 $('panel').innerHTML=[
 '<h3>Hairstyle</h3>'+grid('hair',['Fluffy','Side sweep','Spiky','Bob','Crop','Long','Curtains','Bun','Puffs'])+'<h3>Hair color</h3>'+palette('color',hairColors),
 '<h3>Emotion</h3>'+grid('face',['Smile','Joy','Surprise','Sad','Angry','Wink'])+'<h3>Skin tone</h3>'+palette('skin',skins),
 '<h3>Outfit</h3>'+grid('outfit',['Hoodie','T-shirt','Shirt','Stripes','Overalls','Coder'])+'<h3>Clothing color</h3>'+palette('shirt',shirts),
-'<h3>Accessories</h3>'+['phones','glasses','frog','shadow'].map((x,i)=>'<label class=toggle><canvas width=160 height=160></canvas>'+['Headphones','Glasses','Frog buddy','Ground shadow'][i]+'<input type=checkbox '+(s[x]?'checked':'')+' onchange="change({'+x+':this.checked})"></label>').join('')][tab]
-document.querySelectorAll('#panel canvas').forEach((el,i)=>draw(el.getContext('2d'),{...s,action:0,phones:false,glasses:false,frog:false,head:false,bg:'',[['hair','face','outfit',['phones','glasses','frog','shadow'][i]][tab]]:tab==3?true:i},0,tab==3&&i==3?'':['hair','face','clothes','extras'][tab]))
+'<h3>Spectacles</h3>'+grid('glasses',['None','Round','Square','Gold','Cat-eye','Shades'])+'<h3>Accessories</h3>'+['phones','frog','shadow'].map((x,i)=>'<label class=toggle>'+ic(['headphones','smile','circle-dashed'][i])+['Headphones','Frog buddy','Ground shadow'][i]+'<input type=checkbox '+(s[x]?'checked':'')+' onchange="change({'+x+':this.checked})"></label>').join('')][tab]
+document.querySelectorAll('#panel canvas').forEach((el,i)=>draw(el.getContext('2d'),{...s,action:0,phones:false,glasses:0,frog:false,head:false,bg:'',[['hair','face','outfit','glasses'][tab]]:i},0,['hair','face','clothes','extras'][tab]))
 icons()}
 $('undo').onclick=()=>{future.push(s);s=past.pop();render()};$('redo').onclick=()=>{past.push(s);s=future.pop();render()}
 $('edit').onclick=()=>$('name').select()
 const rnd=n=>Math.floor(Math.random()*n)
-$('random').onclick=()=>change({hair:rnd(9),face:rnd(6),outfit:rnd(6),shirt:shirts[rnd(8)],color:hairColors[rnd(8)],phones:!!rnd(2),frog:!!rnd(2),glasses:!!rnd(2)})
+$('random').onclick=()=>change({hair:rnd(9),face:rnd(6),outfit:rnd(6),shirt:shirts[rnd(8)],color:hairColors[rnd(8)],phones:!!rnd(2),frog:!!rnd(2),glasses:rnd(6)})
 function run(x){playing=x;$('play').innerHTML=ic(x?'pause':'play');$('play').title=x?'Pause':'Play';icons();$('play').firstChild.style.fill='currentColor'}
 $('play').onclick=()=>{if(t>=1)t=0;run(!playing)};$('seek').oninput=e=>{if(playing)run(false);t=e.target.value/1000}
 $('loop').onclick=()=>{$('loop').classList.toggle('active',repeat=!repeat)}
@@ -57,5 +61,5 @@ await new Promise(ok=>setTimeout(ok,1))}
 if(!i)blob=await new Promise(ok=>sheet.toBlob(ok))
 if(i==1){gif.finish();blob=new Blob([gif.bytes()],{type:'image/gif'})}
 if(enc){enc.finalize();blob=new Blob([enc.FS.readFile(enc.outputFilename)],{type:'video/mp4'})}
-let link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=($('name').value||'Mini')+'-'+moves[config.action]+['.png','.gif','.mp4'][i];link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);modal.close()
+let link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=($('name').value||'Mini')+'-'+moves[config.action]+(config.side?(config.left?'-left':'-right'):'')+['.png','.gif','.mp4'][i];link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);modal.close()
 }catch(err){console.error(err);btn.textContent='Retry download';btn.disabled=false;modal.querySelectorAll('select').forEach(x=>x.disabled=false);$('info').textContent='Export failed. Try a smaller frame size. '+err.message}finally{enc?.delete()}}
