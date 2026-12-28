@@ -1,6 +1,6 @@
 # Mini Character Maker — User Guide
 
-Mini Character Maker is a browser-based character creator for building a chibi-style avatar and exporting it as animated artwork. The app is branded **Mini Studio** in its header. Everything runs in your browser: there is no account, install, API key, or upload to a server.
+Mini Character Maker is a browser-based character creator for building a chibi-style avatar and exporting it as animated artwork. The app is branded **Mini Studio** in its header. You can use the standalone editor or run the local server for agent access.
 
 ![Mini Studio character maker](docs/screenshot.png)
 
@@ -13,7 +13,16 @@ Mini Character Maker is a browser-based character creator for building a chibi-s
 5. **Choose a view and background.** Use **Full body**, **Headshot**, or **Side scroll** above the preview, and the **Background** button in the lower-left corner.
 6. **Choose an animation.** Select one of the seven action cards, set the playback speed, and press play. Drag the timeline to inspect any moment.
 7. **Export.** Click **Export**, choose a format, frame size, and frame rate, then click **Download**.
-8. **Export before refreshing.** Your character is kept in memory for the current tab only. There is no autosave.
+8. **Save or export before refreshing.** There is no autosave.
+
+## Use your character in a video script
+
+1. Follow [Run with agent access](README.md#run-with-agent-access) and open the editor at <http://127.0.0.1:8787>. The standalone Python server has no preset button.
+2. Customize your character. Click the folder icon beside Undo (**Character presets**), enter an ID such as `hakeem`, and click **Save current design**. Use a new ID for revisions.
+3. Give your local agent the [agent instructions](AGENTS.md), the ID and your script. For example: “Use `hakeem`. Walk right for three seconds, wave happily for two, then say ‘Welcome!’ in a headshot for two seconds. Give me transparent PNG sequences.”
+4. To edit a saved version, reopen the folder, select its ID and click **Load design**. This restores appearance, expression, logo and style. The current camera, action, background, timeline and filename stay separate.
+
+Agents can read saved designs while the local API runs. Changes in a browser tab remain private to that tab until you save them. See the [API guide](docs/API.md) for downloads and cleanup.
 
 ## The workspace at a glance
 
@@ -72,7 +81,7 @@ The chosen emotion applies to every animation, and the character blinks periodic
 
 A square 512 × 512 transparent PNG with a simple, bold mark works best. Large, detailed images are resized to fit and may look soft in pixel styles.
 
-After a successful upload, the button changes to **Replace logo** and a trash button appears beside it to remove the logo. If a file is rejected, the hint under **Shirt logo** changes to explain why (wrong format or size, too many pixels, or an unreadable image). The uploaded logo stays in the current tab only and appears on the current outfit and any other outfit you switch to.
+After a successful upload, the button changes to **Replace logo** and a trash button appears beside it to remove the logo. If a file is rejected, the hint under **Shirt logo** explains why. The logo follows the character when you change outfits and is included when you save a preset.
 
 ### Extras tab
 
@@ -80,7 +89,7 @@ After a successful upload, the button changes to **Replace logo** and a trash bu
 - **Spectacles:** Six choices — None, Round, Square, Gold, Cat-eye, and Shades.
 - **Accessories:**
   - **Headphones** (on by default): Shows or hides the headphones.
-  - **Frog buddy** (off by default): Adds a small frog friend to the character; the frog also appears as a chest emblem on outfits that support one.
+  - **Frog buddy** (off by default): Adds a frog on top of the head. The chest emblem is separate.
   - **Ground shadow** (on by default): Draws a soft oval shadow under the feet in full-body and side views. It is hidden in Headshot view.
 
 ### Randomize
@@ -204,8 +213,8 @@ Examples: `My Character-Wave.gif`, `My Character-Idle.png`, `My Character-Run-le
 
 ## Saving, privacy, and browser support
 
-- **Session only:** Character settings, the uploaded logo, undo history, and the name are held in the current browser tab's memory. Refreshing, closing the tab, or opening the app in another tab or browser starts from the defaults. There is no project save or autosave, so export before you leave.
-- **Private by design:** Customization, logo processing, drawing, and encoding all happen locally in the browser. Uploaded images are not sent anywhere, and the app has no accounts, analytics, or backend.
+- **Session:** Refreshing resets the editor. You can reload explicitly saved presets on the local server.
+- **Storage:** The standalone editor works entirely in the browser. Saving a preset sends its design and embedded logo to the local server. The server also stores rendered scenes and their cue text on disk.
 - **Browser:** Use a current version of Chrome, Edge, Firefox, or Safari. GIF and MP4 export are best on a desktop or laptop because encoding runs on your device.
 - **Serving:** Access the app through a web server (the local command in Quick start, or any static host) instead of double-clicking `dist/index.html`. Dynamic encoder loading can be blocked on `file://` URLs.
 
@@ -222,7 +231,7 @@ Examples: `My Character-Wave.gif`, `My Character-Idle.png`, `My Character-Run-le
 | Problem | What to do |
 | --- | --- |
 | The page loads but GIF or MP4 export does not start | Make sure the app is served over `http://` or `https://`, not opened as a local file. Use the Quick start server command and avoid closing the tab while encoding. |
-| My edits disappeared after refreshing | The app does not save between sessions. Export what you need before refreshing or closing the tab. |
+| My edits disappeared after refreshing | Load your saved preset from the folder menu. Unsaved changes cannot be recovered. |
 | MP4 has a white background even though I chose Transparent | MP4 does not support alpha. Use PNG or GIF for transparency, choose a solid background for MP4, or use the chroma-key green preset and key it out in your editor. |
 | A GIF looks slightly different from the preview | GIF exports are palette-limited. Use a PNG sprite sheet when color accuracy matters. |
 | Export failed and the button says Retry download | Choose a smaller frame size or lower FPS, then click **Retry download**. Close other heavy tabs if needed and keep the export dialog open while it renders. |

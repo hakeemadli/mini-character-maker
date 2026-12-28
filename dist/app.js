@@ -62,6 +62,56 @@ const duration=()=>2/parseFloat($('speed').value)
 let last=0
 function tick(now){requestAnimationFrame(tick);if(now-last<32)return;if(playing)t+=Math.min(100,now-last)/1000/duration();last=now;if(t>=1&&playing){if(repeat)t%=1;else{t=1;run(false)}}$('seek').value=t*1000;$('clock').textContent=(t*duration()).toFixed(1)+'s / '+duration().toFixed(1)+'s';draw($('stage').getContext('2d'),{...s,bg:''},t)}
 render();run(true);requestAnimationFrame(tick)
+// Only the local API server provides preset storage. Static hosting stays session-only.
+if (document.querySelector('meta[name=mini-presets]')) {
+  const presets = '/api/v1/characters'
+  import('./design.js').then(({describe,restore}) => {
+    const button = document.createElement('button')
+    button.title = 'Character presets'
+    button.setAttribute('aria-label', button.title)
+    button.innerHTML = ic('folder-open')
+    $('undo').before(button)
+    icons()
+    button.onclick = async () => {
+      openBox('Character presets', `<p>Save this design on this computer for local agents. Use a new ID for each version.</p>
+        <label>Preset ID <input id="presetId" maxlength="48" placeholder="my-character"></label>
+        <button class="primary" id="storeDesign">Save current design</button>
+        <h3>Saved designs</h3><select id="designList"></select>
+        <button id="loadDesign" class="primary" disabled>Load design</button><p role="status" id="presetStatus"></p>`)
+      modal.onchange = null
+      const status = $('presetStatus'), list = $('designList'), input = $('presetId')
+      input.value = $('name').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+      async function request(path='', options) {
+        const res = await fetch(presets + path, options)
+        const body = await res.json()
+        if (!res.ok) throw Error(body.error)
+        return body
+      }
+      async function refresh() {
+        const {characters} = await request()
+        list.replaceChildren(...characters.map(id => new Option(id,id)))
+        $('loadDesign').disabled = !characters.length
+      }
+      $('storeDesign').onclick = async () => {
+        try {
+          const {id} = await request('', {method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({id:input.value,design:describe(s)})})
+          await refresh()
+          list.value = id
+          status.textContent = `Saved. Agent character ID: ${id}`
+        } catch (err) { status.textContent = err.message }
+      }
+      $('loadDesign').onclick = async () => {
+        try {
+          const {design} = await request('/'+encodeURIComponent(list.value))
+          change(await restore(design))
+          modal.close()
+        } catch (err) { status.textContent = err.message }
+      }
+      refresh().catch(err => status.textContent = err.message)
+    }
+  }).catch(console.error)
+}
 const modal=$('modal')
 function openBox(title,html){modal.innerHTML='<div class=row><h2>'+title+'</h2><div class=sp></div><button title=Close onclick="modal.close()">'+ic('x')+'</button></div>'+html;icons();modal.showModal()}
 $('back').onclick=()=>openBox('Background','<h3>Color or transparency</h3>'+palette('bg',bgs)+'<p>The preview grid is hidden in exports.</p>')

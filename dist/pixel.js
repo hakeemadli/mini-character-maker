@@ -1,12 +1,12 @@
 // Pixelcore-style material grid. Resolve coverage, then light each color cluster.
 const grids=new Map()
-function pixelFrame(c,s,t,part){
+function pixelFrame(c,s,t,part,progress){
  const n=s.pixel,w=c.canvas.width
  if(!grids.has(n)){
  const make=size=>{const el=document.createElement('canvas');el.width=el.height=size;return el.getContext('2d',{willReadFrequently:true})}
  grids.set(n,[make(n*4),make(n)])}
  const [mask,out]=grids.get(n)
- draw(mask,{...s,pixel:0,grid:n,bg:''},Math.floor((t%1)*24+1e-6)/24,part)
+ draw(mask,{...s,pixel:0,grid:n,bg:''},Math.floor((t%1)*24+1e-6)/24,part,0,progress)
  const raw=mask.getImageData(0,0,n*4,n*4).data,im=out.createImageData(n,n),pixels=im.data
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
  let p=4*(y*n+x),i=4*((4*y+2)*4*n+4*x+2)

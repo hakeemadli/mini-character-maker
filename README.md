@@ -1,6 +1,6 @@
 # Mini Character Maker
 
-**Mini Studio** is a browser-based character maker for building a chibi-style avatar and turning it into animated assets. Customize the character, pick a view and animation, then export a PNG sprite sheet, a looping GIF, or a silent H.264 MP4 video. Everything runs locally in the browser: there is no build step, account, API key, or database.
+**Mini Studio** is a browser-based character maker for building a chibi-style avatar and turning it into animated assets. Customize the character, pick a view and animation, then export a PNG sprite sheet, a looping GIF, or a silent H.264 MP4 video. A local API lets agents render that same character across a video script.
 
 [**Open the User Guide →**](USER_GUIDE.md)
 
@@ -16,7 +16,21 @@
 - **Exports:** PNG sprite sheet, transparent-friendly animated GIF, and silent H.264 MP4 at 256, 512, or 768 px per frame and 8, 12, or 24 fps.
 - **Quality-of-life extras:** undo/redo, Randomize, preview zoom, and a responsive layout for tablets and phones.
 
-## Run locally
+## Run with agent access
+
+With Node.js 22.18+ (24 recommended), run:
+
+```sh
+npm ci
+npx playwright install chromium
+npm start
+```
+
+Open [Mini Studio](http://127.0.0.1:8787), customize the character and click the folder beside Undo to save a preset. In a second terminal, try `npm run cli -- storyboard examples/storyboard.json --wait`. The example uses `default`; replace that ID with your preset to render your design.
+
+[API, CLI and MCP guide](docs/API.md) · [Agent instructions](AGENTS.md) · [Local OpenAPI schema](http://127.0.0.1:8787/api/v1/openapi.json)
+
+## Run the standalone editor
 
 From the project root:
 
@@ -49,7 +63,7 @@ The [User Guide](USER_GUIDE.md) covers every control, view, animation, logo uplo
 
 ## Good to know
 
-- Edits, uploaded logos, undo history, and the character name live only in the current browser tab. Refreshing or closing the tab resets them, so export before you leave.
+- Unsaved edits reset on refresh. The local API stores explicitly saved designs (including logos) and rendered jobs in `.mini-studio/`. The standalone editor has no preset storage.
 - PNG sprite sheets and GIFs can be transparent. Transparent MP4 exports fall back to a solid white background.
 - Exported files are named `<Character name>-<Action>` with the current action and, for side views, `-left` or `-right`. Leave the name blank to use `Mini` instead.
 

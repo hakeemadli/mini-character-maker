@@ -19,9 +19,9 @@ const hairs=[
 'M-77 9 Q-113 -55 -72 -82 Q-36 -124 0 -90 Q39 -117 75 -81 Q109 -47 79 11 L66 -19 Q19 -17 0 -67 Q-20 -14 -66 -19 L-70 11Z',
 'M-81 17 Q-112 -25 -83 -53 Q-73 -90 -34 -80 Q-1 -108 31 -83 Q82 -96 86 -50 Q109 -12 78 17 L65 -23 Q30 -28 11 -49 Q-13 -19 -65 -19Z',
 'M-78 11 Q-115 -47 -69 -71 Q-50 -104 2 -87 Q49 -98 71 -70 Q111 -54 78 13 L64 -24 Q32 -44 2 -52 Q-22 -24 -63 -21Z']
-function draw(c,s,t=0,part='',offset=0){
+function draw(c,s,t=0,part='',offset=0,progress){
 if(t===1)t=0
-if(s.pixel)return pixelFrame(c,s,t,part)
+if(s.pixel)return pixelFrame(c,s,t,part,progress)
 let cups=s.cups||green
 let w=c.canvas.width,k=s.skin,h=s.color,g=s.shirt,a=s.action,f=s.face,r=t*6.283185,b=Math.sin(r),m=a==1||a==2,v=m?Math.sin(r*(a==2?3:2)):b,j=a==4?Math.max(0,b):0,y=-Math.abs(v)*(m?10:0)-j*42+(m?0:b*3),head=s.head
 c.save();if(!offset)c.clearRect(0,0,w,w);c.scale(w/400,w/400);c.lineJoin=c.lineCap='round'
@@ -32,7 +32,8 @@ function local(x,y,rot,fn){c.save();c.translate(x,y);c.rotate(rot);fn();c.restor
 function frog(x,y,z){local(x,y,0,()=>{c.scale(z,z);P('-25 2 Q-25 -6 -19 -9 C-20 -22 -4 -23 -3 -14 L4 -14 C7 -24 21 -21 20 -9 Q36 14 1 14 Q-26 15 -25 2Z',lime,3.5);for(let d of [-12,12])E(d,-10,2.6,3,ink,0);P('-5 2 Q0 7 6 2',null,2.5)})}
 if(!offset&&!part&&s.bg){c.fillStyle=s.bg;c.fillRect(0,0,400,400)}
 let o=s.outfit,sleeve=[6,8].includes(o)?milk:o==11?'#30453f':g
-let side=s.side,travel=side&&!part&&s.travel,dx=travel?400*t:0
+progress??=t
+let side=s.side,travel=side&&!part&&s.travel,dx=travel?400*progress:0
 c.translate(200,0)
 if(side){c.scale(s.left?-1:1,1);c.translate(dx+offset,0)}
 // Rotate both bones about their joints. The palm follows the forearm with a slight lag.
@@ -191,4 +192,4 @@ if(s.frog&&part!='hair'){
  else frog(0,-107,1.13)
 }
 })
-c.restore();if(travel&&!offset&&t>.14)draw(c,s,t,part,-400)}
+c.restore();if(travel&&!offset&&progress>.14)draw(c,s,t,part,-400,progress)}

@@ -1,0 +1,11 @@
+{
+  "character": "default",
+  "background": "transparent",
+  "output": {"format": "png-sequence", "size": 512, "fps": 12},
+  "scenes": [
+    {"cue": "Hakeem walks in.", "view": "side", "direction": "right", "action": "walk", "duration": 3},
+    {"cue": "Hello everyone!", "action": "wave", "emotion": "joy", "duration": 2},
+    {"cue": "Let me show you how this works.", "view": "headshot", "action": "talk", "duration": 4},
+    {"cue": "It worked!", "action": "jump", "emotion": "joy", "duration": 2}
+  ]
+}
