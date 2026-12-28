@@ -28,16 +28,20 @@ Copy the [example](../examples/storyboard.json) and change `character` to your s
 
 ## MCP
 
-Click **Link MCP** beside Export in the local editor to copy the settings with your actual Node executable, script path and port. Use the same environment for both processes (for example, both in WSL). Reload the client and ask it to call `list_characters` to verify the connection.
+Click **Link MCP** beside Export in the local editor. Choose a project location, copy the configuration and merge it into your agent's MCP settings. Each mode uses the running server's port. Keep the server running and ensure the agent can reach it on loopback.
 
-Add this stdio server to your agent's MCP configuration, replacing the path with the absolute path on the machine running Mini Studio. The HTTP server must also be running.
+- **Auto-detect** uses the server's Node executable and project path. It works from any working directory in the same environment. If you move the project, restart the server and copy the updated configuration.
+- **Relative** works across machines when the MCP process starts in the project root (the folder containing `package.json` and `api/`). The path resolves from the process's working directory, which can differ from the location of the settings file.
+- **Enter my project folder** accepts a full Windows, macOS or Linux path as seen by the agent. Paste the folder containing `package.json` with normal slashes or backslashes. The modal appends the script name and escapes the JSON for you.
+
+Relative and custom modes require `node` on the agent's PATH. Reload the client and ask it to call `list_characters` to verify the connection. Example for a project-root working directory and the default port:
 
 ```json
 {
   "mcpServers": {
     "mini-character-maker": {
       "command": "node",
-      "args": ["/absolute/path/to/mini-character-maker/api/mcp.ts"]
+      "args": ["./api/mcp.ts"]
     }
   }
 }

@@ -129,11 +129,22 @@ linkMcp.onclick = () => {
     <p>Let a trusted AI agent use saved characters and logos to render scenes from your script.</p>
     ${config ? `
       <h3>1. Add Mini Studio to your agent</h3>
-      <p>Keep this server running. In your agent’s MCP settings, add a local <b>stdio</b> server. Run the agent in the same environment as Mini Studio.</p>
-      <p>For clients using <code>mcpServers</code>, merge this entry into your existing JSON. Other clients can use the command, arguments and environment below.</p>
+      <p>Keep Mini Studio running. Add a local <b>stdio</b> server in your agent’s MCP settings.</p>
+      <label for="mcpMode">Project location</label>
+      <select id="mcpMode">
+        <option value="auto">Auto-detect on this computer</option>
+        <option value="relative">Relative to the agent’s working folder</option>
+        <option value="custom">Enter my project folder</option>
+      </select>
+      <div id="mcpCustom" hidden>
+        <label for="mcpFolder">Folder containing package.json</label>
+        <input id="mcpFolder" type="text" autocomplete="off" spellcheck="false" placeholder="Paste the full folder path">
+      </div>
+      <p id="mcpHint"></p>
+      <p>Merge this entry into your client’s <code>mcpServers</code> settings.</p>
     ` : `
       <h3>1. Start the local server</h3>
-      <p>This standalone editor has no MCP connection. With Node.js 24 installed, run these commands in the project folder:</p>
+      <p>Install Node.js 24, then open a terminal in your copy of Mini Studio. Choose the folder containing <code>package.json</code> and <code>api</code>. Run these commands there:</p>
     `}
     <textarea id="mcpText" readonly spellcheck="false" rows="${config ? 9 : 3}" aria-label="${config ? 'MCP configuration' : 'Setup commands'}"></textarea>
     <button id="copyMcp" class="primary">${ic('copy')}Copy ${config ? 'configuration' : 'commands'}</button>
@@ -150,9 +161,37 @@ linkMcp.onclick = () => {
     `}
   </div>`)
   const text = $('mcpText'), notice = $('mcpNotice')
-  text.value = config
-    ? JSON.stringify({mcpServers:{'mini-character-maker':config}}, null, 2)
-    : 'npm ci\nnpx playwright install chromium\nnpm start'
+  if (config) {
+    const mode = $('mcpMode'), folder = $('mcpFolder'), hint = $('mcpHint')
+    function updateConfig() {
+      const custom = mode.value === 'custom'
+      $('mcpCustom').hidden = !custom
+      notice.textContent = ''
+      let settings = config
+      if (mode.value === 'auto') {
+        hint.textContent = 'Uses the running server’s Node executable and project folder. Reopen this page after moving the project and restarting the server.'
+      } else if (mode.value === 'relative') {
+        hint.textContent = 'Portable across machines. Start the agent’s MCP process in the folder containing package.json and api. Node must be on PATH.'
+        settings = {...config, command:'node', args:['./api/mcp.ts']}
+      } else {
+        const path = folder.value.trim().replace(/^"(.*)"$/, '$1')
+        const windows = /^(?:[A-Za-z]:[\\/]|\\\\[^\\]+\\[^\\]+)/.test(path)
+        const valid = windows || path.startsWith('/')
+        const separator = windows ? '\\' : '/'
+        const root = path.replace(/[\\/]+$/, '')
+        hint.textContent = valid
+          ? 'Use the path visible to your agent. Node must be on PATH. The script name is added automatically.'
+          : 'Enter a full Windows, macOS or Linux folder path. Use the path as your agent sees it.'
+        settings = valid ? {...config, command:'node', args:[root + separator + 'api' + separator + 'mcp.ts']} : null
+      }
+      $('copyMcp').disabled = !settings
+      text.value = settings ? JSON.stringify({mcpServers:{'mini-character-maker':settings}}, null, 2) : ''
+    }
+    mode.onchange = folder.oninput = updateConfig
+    updateConfig()
+  } else {
+    text.value = 'npm ci\nnpx playwright install chromium\nnpm start'
+  }
   $('copyMcp').onclick = async () => {
     try {
       await navigator.clipboard.writeText(text.value)
