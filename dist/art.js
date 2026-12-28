@@ -36,6 +36,14 @@ progress??=t
 let side=s.side,travel=side&&!part&&s.travel,dx=travel?400*progress:0
 c.translate(200,0)
 if(side){c.scale(s.left?-1:1,1);c.translate(dx+offset,0)}
+// Trim the near sleeve at the armhole instead of drawing a round stroke cap over the chest.
+function armhole(short,stroke=false){
+ const w=short?15:13.75
+ const edge=`M${-w} 2 Q0 -5 ${w} 2`
+ if(!stroke)c.clip(new Path2D(edge+` L120 2 V130 H-120 V2Z`))
+ else if(sleeve!==g||[3,4,7].includes(o))paint(new Path2D(edge),null,3.5)
+ else for(const x of [-w,w])P(`${x-2} 3 L${x} -3 L${x+2} 3Z`,ink,0)
+}
 // Rotate both bones about their joints. The palm follows the forearm with a slight lag.
 function waveArm(){
  const phase=2*r+.14*Math.sin(r)
@@ -48,14 +56,21 @@ function waveArm(){
  const palm=(side?.23:.04)+.41*Math.sin(phase-.36)
  const short=o===1||o===7
  const armPath=shoulderX+' '+shoulderY+' L'+ex+' '+ey+' L'+wx+' '+wy
+ c.save()
+ if(side){
+   c.translate(shoulderX,shoulderY);c.rotate(lift-Math.PI/2)
+   armhole(short)
+   c.rotate(Math.PI/2-lift);c.translate(-shoulderX,-shoulderY)
+ }
  P(armPath,null,31)
  P(armPath,null,22,short?k:sleeve)
  local(shoulderX,shoulderY,lift,()=>{
-   if(short){P('0 0 H28',null,34);P('0 0 H23',null,25,g);P('28 -14 V14',null,4)}
-   if(side||sleeve===g)E(0,0,16,16,sleeve,0)
+   if(short)P('0 -15 H28 V15 H0 A15 15 0 0 1 0 -15Z',g,4)
    if([3,6,7,10].includes(o))P('11 -10 V10 M18 -10 V10',null,4,o===6?g:milk)
    if(o===9)P('18 -10 V10',null,7,'#ffdc65')
  })
+ c.restore()
+ if(side)local(shoulderX,shoulderY,lift-Math.PI/2,()=>armhole(short,true))
  local(wx,wy,palm,()=>{
    c.scale(side?.65:.78,.76)
    P('-9 4 Q-13 1 -19 -10 C-24 -18 -18 -22 -12 -15 L-11 -14 L-12 -27 C-12 -33 -6 -33 -5 -27 L-4 -21 L-4 -31 C-4 -37 3 -37 3 -31 L4 -21 L5 -28 C6 -34 12 -32 12 -27 L11 -18 Q14 -25 17 -21 Q20 -17 15 -6 Q13 0 9 4Z',k,4)
@@ -72,11 +87,14 @@ local(side?d*-10:d*40,229,-(side?1:d)*upper,()=>{
 
  let ex=32*Math.sin(bend),ey=32+32*Math.cos(bend), short=o==1||o==7
  let path='0 0 L0 20 Q0 32 '+(ex*.36)+' '+(32+(ey-32)*.36)+' L'+ex+' '+ey
+ c.save()
+ if(side&&d==1)armhole(short)
  P(path,null,32);P(path,null,23,short?k:sleeve)
- if(short){P('0 0 V24',null,35);P('0 0 V19',null,26,g);P('-14 23 H14',null,4)}
- if(side&&d==1){E(0,0,17.5,18,sleeve,0)}
+ if(short)P('-15 0 A15 15 0 0 1 15 0 V24 H-15Z',g,4)
  if(o==6||o==7||o==10||o==3)P('-11 12 H11 M-11 19 H11',null,4,o==6?g:milk)
  if(o==9)P('-11 18 H11',null,7,'#ffdc65')
+ c.restore()
+ if(side&&d==1)armhole(short,true)
  local(ex,ey,-bend,()=>{
  {E(0,5,13,14,k,4);P('-11 10 Q-16 1 -7 1',k,3)}
  if(!short)P('-14 -12 H14 V-3 H-14Z',o==6?g:sleeve,4)
@@ -124,6 +142,10 @@ if(side){
 }else if(o==0||coat)P('-48 226 Q-70 187 -23 196 L24 196 Q67 192 47 226Z',g)
 let outline=side?(coat?'-35 227 Q-28 199 18 207 Q35 215 37 246 L46 307 Q9 315 -51 308Z':puff?'-40 225 Q-26 201 23 209 Q48 219 44 247 Q53 263 45 274 Q52 300 32 300 H-35 Q-55 296 -45 274 Q-56 261 -45 247Z':'-33 222 Q-24 203 16 207 Q35 211 38 241 L41 284 Q43 295 32 296 Q-12 300 -39 292 Q-43 283 -33 222Z'):(coat?'-43 224 Q0 181 43 224 L59 306 Q0 318 -59 306Z':puff?'-46 222 Q0 190 46 222 L54 245 Q64 259 54 273 Q66 302 42 302 H-42 Q-66 302 -54 273 Q-64 259 -54 245Z':'-43 224 Q-36 200 0 207 Q35 201 43 224 L50 285 Q49 297 0 297 Q-51 297 -49 285Z')
 P(outline,g)
+if(!side&&sleeve===g)for(let d of [-1,1])local(40*d,229,0,()=>{
+ c.scale(d,1)
+ P('-13 -14 Q0 -13 8 -8 L10 7 L-9 7Z',g,0)
+})
 c.save();c.clip(new Path2D('M'+outline))
 if(!wide)P(side?'-44 276 Q-12 286 44 282':'-49 280 Q0 287 49 280',null,3)
 if(o==3||puff)for(let yy of (puff?[243,270,294]:[234,255,276]))P('-56 '+(yy-5)+' q'+(side?36:56)+' 12 112 0',null,puff?4:9,puff?ink:milk)
@@ -153,7 +175,6 @@ else if(o==4)frog(0,265,.54)
 else if(o==5)P('-31 250 L-16 241 M-31 250 L-16 259 M8 236 L-7 265 M18 241 L33 250 L18 259',null,5,milk)
 else if(o==6)P('-21 244 L-17 253 L-7 254 L-15 260 L-13 270 L-21 265 L-30 270 L-28 260 L-36 254 L-25 253Z','#ffcf57',2)
 c.restore()
-if(!side&&sleeve==g)for(let d of [-1,1])E(40*d,229,11.5,11,g,0)
 c.restore();if(side)arm(1);c.translate(0,-y)}
 if(part!='clothes')local(a==5?12*b:0,143+y+(a==6?6*Math.sin(2*r):0),a==5?.2*b:a==3?-.09+.05*b:.035*v,()=>{
 let hp=s.phones,style=s.hair
