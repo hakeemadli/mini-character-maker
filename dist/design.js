@@ -16,7 +16,7 @@ export const choices = {
     'puffer',
   ],
   glasses: ['none', 'round', 'square', 'gold', 'cat-eye', 'shades'],
-  action: ['idle', 'walk', 'run', 'wave', 'jump', 'dance', 'talk'],
+  action: ['idle', 'walk', 'run', 'wave', 'jump', 'dance', 'talk', 'music', 'film'],
   style: ['smooth', 'pixel64', 'pixel128'],
 }
 export function describe(s) {

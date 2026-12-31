@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id),ic=n=>'<i data-lucide="'+n+'"></i>',icons=()=>lucide.createIcons(),hairColors=['#252824','#55382c','#955735','#d99450','#f1ce86','#bebbaf','#d48288','#7376b0'],skins=['#ffdfba','#ffefd9','#f4c69e','#e1a066','#bf7a53','#995739','#703c2b','#503124'],shirts=[green,'#f6c849','#d96151','#5182b2','#9984cc','#f297a6','#f9f4dc','#354043'],bgs=['#e5f2e6','#fff','#fff1c9','#fddede','#d9eafa','#e7def9','#00ff00',''],moves=['Idle','Walk','Run','Wave','Jump','Dance','Talk']
 let s={pixel:0,cups:green,hair:0,color:hairColors[0],skin:skins[0],shirt:green,action:0,face:0,outfit:0,head:false,phones:true,frog:false,glasses:0,side:false,travel:false,left:false,bg:bgs[0],shadow:true},past=[],future=[],tab=0,playing=true,t=0,z=1,repeat=true
 let l=$('logo').getContext('2d');l.translate(60,65);l.scale(2,2);l.lineWidth=4;l.strokeStyle=ink;l.fillStyle=lime;let shape=new Path2D('M-25 3 Q-26 -5 -20 -10 C-22 -24 -5 -26 -3 -16 H4 C9 -27 23 -22 21 -9 Q36 19 0 18 Q-26 19 -25 3Z');l.fill(shape);l.stroke(shape);l.fillStyle=ink;for(let d of [-12,12]){l.beginPath();l.arc(d,-10,3,0,7);l.fill();l.fillStyle='#f39877';l.beginPath();l.ellipse(d*1.3,4,4,2.5,0,0,7);l.fill();l.fillStyle=ink}l.lineWidth=2.6;l.stroke(new Path2D('M-7 1 Q-4 6 0 2 Q4 6 7 1'))
+moves.push('Music','Film')
 function change(o){past.push(s);future=[];s={...s,...o};render()}
 function palette(key,arr){return '<div class=palette>'+arr.map(x=>'<button title="'+(x||'Transparent')+'" class="dot '+(s[key]==x?'selected ':'')+(x?'':'transparent')+'" style="'+(x?'background:'+x:'')+'" onclick="pick(\''+key+'\',\''+x+'\')"></button>').join('')+'<label class="dot rain"><input aria-label="Custom color" type=color value="'+(s[key]||'#ffffff')+'" onchange="pick(\''+key+'\',this.value)"></label></div>'}
 function pick(k,x){change(k=='cups'?{cups:x,phones:true}:{[k]:x});$('modal').close()}
@@ -20,7 +21,7 @@ $('modes').innerHTML=['Full body','Headshot','Side scroll'].map((x,i)=>'<button 
 $('direction').hidden=!s.side
 $('direction').innerHTML=['Left','Right'].map((x,i)=>'<button class="'+(s.left==!i?'on':'')+'" onclick="change({left:'+!i+'})">'+x+'</button>').join('')+'<select aria-label="Side movement" onchange="change({travel:!!this.selectedIndex})"><option>In place</option><option '+(s.travel?'selected':'')+'>Across frame</option></select>'
 $('actions').innerHTML=moves.map((x,i)=>'<button class="tile '+(s.action==i?'selected':'')+'" onclick="t=0;change({action:'+i+'});run(true)"><canvas width=180 height=180></canvas>'+x+'</button>').join('')
-document.querySelectorAll('#actions canvas').forEach((el,i)=>draw(el.getContext('2d'),{...s,action:i,travel:false,bg:'',head:false},[0,.125,.085,.12,.25,.18,.06][i]))
+document.querySelectorAll('#actions canvas').forEach((el,i)=>draw(el.getContext('2d'),{...s,action:i,travel:false,bg:'',head:false},[0,.125,.085,.12,.25,.18,.06,.22,.46][i]))
 document.querySelector('nav').innerHTML=['Hair','Face','Clothes','Extras'].map((x,i)=>'<button class="'+(tab==i?'chosen':'')+'" onclick="tab='+i+';render()">'+ic(['scissors','smile','shirt','headphones'][i])+x+'</button>').join('')
 $('panel').innerHTML=[
 '<h3>Hairstyle</h3>'+grid('hair',['Fluffy','Side sweep','Spiky','Bob','Crop','Long','Curtains','Bun','Puffs'])+'<h3>Hair color</h3>'+palette('color',hairColors),

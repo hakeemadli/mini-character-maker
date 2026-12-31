@@ -11,7 +11,7 @@
 - **Character customization:** 9 hairstyles, 6 emotions, 12 outfits, 6 spectacle styles, headphone colors, skin and hair colors, and a custom shirt logo. Each palette has preset swatches plus a custom color picker.
 - **Rendering styles:** smooth artwork, Pixel · 64 px, and Pixel · 128 px.
 - **Views:** Full body, Headshot, and Side scroll with left/right direction and either in-place or across-frame movement.
-- **Animations:** Idle, Walk, Run, Wave, Jump, Dance, and Talk, with a scrubbable timeline, loop toggle, and 0.5×–2× playback speed.
+- **Animations:** Idle, Walk, Run, Wave, Jump, Dance, Talk, Music, and Film, with a scrubbable timeline, loop toggle, and 0.5×–2× playback speed.
 - **Backgrounds:** seven solid presets and a custom color, or a transparent background.
 - **Exports:** PNG sprite sheet, transparent-friendly animated GIF, and silent H.264 MP4 at 256, 512, or 768 px per frame and 8, 12, or 24 fps.
 - **Quality-of-life extras:** undo/redo, Randomize, preview zoom, and a responsive layout for tablets and phones.

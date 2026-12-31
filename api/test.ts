@@ -72,6 +72,10 @@ test('editor → preset → MCP → local renderer and downloads', { timeout: 90
   await page.getByText('Copied to clipboard.').waitFor()
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.inputValue('#mcpText'))
   await page.keyboard.press('Escape')
+  for (const label of ['Music', 'Film']) {
+    await page.locator('#actions').getByText(label, { exact: true }).click()
+    assert.equal(await page.locator('#actions .selected').innerText(), label)
+  }
   await page.selectOption('#styleChoice', '64')
   await page.click('[title=Spiky]')
   await page.getByText('Clothes', { exact: true }).click()
@@ -109,6 +113,8 @@ test('editor → preset → MCP → local renderer and downloads', { timeout: 90
       scenes: [
         { action: 'walk', view: 'side', movement: 'across', duration: 0.5 },
         { action: 'talk', emotion: 'joy', duration: 0.25 },
+        { action: 'music', view: 'side', direction: 'left', duration: 0.5 },
+        { action: 'film', view: 'headshot', duration: 0.5 },
       ],
     })
     let manifest
@@ -120,6 +126,7 @@ test('editor → preset → MCP → local renderer and downloads', { timeout: 90
     assert.equal(manifest.style, 'pixel64')
     assert.equal(manifest.scenes[1].startFrame, 4)
     assert.equal(manifest.scenes[1].frames, 2)
+    assert.deepEqual(manifest.scenes.slice(2).map((scene: { action: string }) => scene.action), ['music', 'film'])
     const response = await fetch(manifest.scenes[0].url)
     assert.ok(response.ok)
     const bytes = Buffer.from(await response.arrayBuffer())

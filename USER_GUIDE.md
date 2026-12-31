@@ -11,7 +11,7 @@ Mini Character Maker is a browser-based character creator for building a chibi-s
 3. **Pick a style.** Use **Character style** at the top of the Customize panel: **Smooth**, **Pixel · 64 px**, or **Pixel · 128 px**.
 4. **Customize the look.** Work through the **Hair**, **Face**, **Clothes**, and **Extras** tabs.
 5. **Choose a view and background.** Use **Full body**, **Headshot**, or **Side scroll** above the preview, and the **Background** button in the lower-left corner.
-6. **Choose an animation.** Select one of the seven action cards, set the playback speed, and press play. Drag the timeline to inspect any moment.
+6. **Choose an animation.** Select one of the nine action cards, set the playback speed, and press play. Drag the timeline to inspect any moment.
 7. **Export.** Click **Export**, choose a format, frame size, and frame rate, then click **Download**.
 8. **Save or export before refreshing.** There is no autosave.
 
@@ -30,7 +30,7 @@ Agents can read saved designs while the local API runs. Changes in a browser tab
 | --- | --- |
 | **Header** | Character name field and pencil button, undo and redo, and the **Export** button |
 | **Preview stage** | View buttons (**Full body**, **Headshot**, **Side scroll**), **Background**, zoom controls, and the live character preview |
-| **Animation panel** | Playback speed, the seven action cards, play/pause, the timeline slider, and the loop toggle |
+| **Animation panel** | Playback speed, the nine action cards, play/pause, the timeline slider, and the loop toggle |
 | **Customize panel** | **Randomize**, **Character style**, and the **Hair**, **Face**, **Clothes**, and **Extras** tabs |
 
 ### Character name and history
@@ -140,6 +140,10 @@ Use the **−** and **+** buttons in the lower-right corner of the preview to zo
 | **Jump** | Crouch, hop, and land while the character scales at the peak |
 | **Dance** | Side-to-side groove with alternating arm poses |
 | **Talk** | Moving mouth with expressive head bob |
+| **Music** | Listens through headphones, nods and taps a foot as notes float up. Headphones appear for this action even if switched off in Extras. |
+| **Film** | Watches a movie, holding a striped popcorn tub and tossing a kernel up for a snack. |
+
+Both actions are silent. Choose **Smile** for relaxed closed eyes in Music and a wide-eyed reaction in Film. Other expressions keep your selected emotion.
 
 Selecting an action card restarts that animation from the beginning and starts playback.
 

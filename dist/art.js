@@ -24,6 +24,9 @@ if(t===1)t=0
 if(s.pixel)return pixelFrame(c,s,t,part,progress)
 let cups=s.cups||green
 let w=c.canvas.width,k=s.skin,h=s.color,g=s.shirt,a=s.action,f=s.face,r=t*6.283185,b=Math.sin(r),m=a==1||a==2,v=m?Math.sin(r*(a==2?3:2)):b,j=a==4?Math.max(0,b):0,y=-Math.abs(v)*(m?10:0)-j*42+(m?0:b*3),head=s.head
+const music=a===7, film=a===8, beat=Math.sin(2*r), reaction=Math.max(0,-Math.cos(r))**4
+if(music)y=4*beat
+if(film)y=-4*reaction
 c.save();if(!offset)c.clearRect(0,0,w,w);c.scale(w/400,w/400);c.lineJoin=c.lineCap='round'
 function paint(p,col,l=5,line=ink){if(col){c.fillStyle=col;c.fill(p)}if(l){c.strokeStyle=line;c.lineWidth=l;c.stroke(p)}}
 function P(d,...x){paint(new Path2D('M'+d),...x)}
@@ -39,10 +42,9 @@ if(side){c.scale(s.left?-1:1,1);c.translate(dx+offset,0)}
 // Trim the near sleeve at the armhole instead of drawing a round stroke cap over the chest.
 function armhole(short,stroke=false){
  const w=short?15:13.75
- const edge=`M${-w} 2 L${w} 2`
+ const edge=`M${-w} 2 Q0 -7 ${w} 2`
  if(!stroke)c.clip(new Path2D(edge+` L120 2 V130 H-120 V2Z`))
- else if(sleeve!==g||[3,4,7].includes(o))paint(new Path2D(edge),null,3.5)
- else P(`${-w+1} 2 H${w-1}`,g,2,g)
+ else paint(new Path2D(edge),null,3.5)
 }
 // Connect each sleeve's outer edge to the neckline along the garment's silhouette.
 function shoulder(d,angle,short){
@@ -60,8 +62,8 @@ function shoulder(d,angle,short){
 // Rotate both bones about their joints. The palm follows the forearm with a slight lag.
 function waveArm(){
  const phase=2*r+.14*Math.sin(r)
- const shoulderX=side?23:40, shoulderY=229
- const reach=side?46:47
+ const shoulderX=side?16:40, shoulderY=229
+ const reach=side?53:47
  const lift=(side?.38:.32)+.055*Math.sin(phase-.85)
  const ex=shoulderX+reach*Math.cos(lift), ey=shoulderY+reach*Math.sin(lift)
  const swing=(side?.91:.72)+.20*Math.sin(phase)
@@ -80,7 +82,7 @@ function waveArm(){
  P(armPath,null,31)
  P(armPath,null,22,short?k:sleeve)
  local(shoulderX,shoulderY,lift,()=>{
-   if(short)P('0 -15 H28 V15 H0',g,4)
+  if(short)P('-3 -15 H28 V15 H-3',g,4)
    if([3,6,7,10].includes(o))P('11 -10 V10 M18 -10 V10',null,4,o===6?g:milk)
    if(o===9)P('18 -10 V10',null,7,'#ffdc65')
  })
@@ -103,27 +105,32 @@ function waveArm(){
 }
 function arm(d){
 if(a==3&&d==1)return waveArm()
+// In a resting profile the far arm is behind the torso, including its hand.
+if(side&&d<0&&(a==0||a==6||music))return
 let swing=side?-d*v*(a==2?1.15:.85):d*v*.52
  let upper=a==5?1.05+d*b*.66:side?(m?swing-.42:-.24)+j:.58+(m?swing:0)+j*1.25
+ if(music)upper+=(side?.22:.16)*b
+ if(film)upper=side?.12:.42
  // Keep the resting hand outside the hem, including the wider coats in profile.
  if(a==3)upper=side?-1.18:.78
-let bend=side?(a==2?1.32:.65):a==5?.86:-.27
+ let bend=film?(side?1.34:-1.54):side?(a==2?1.32:.65):a==5?.86:-.27
  const anchorX=side?(a==3?-19:d*-10):d*40
  local(anchorX,229,-(side?1:d)*upper,()=>{
  if(!side)c.scale(d,1)
 
  let ex=32*Math.sin(bend),ey=32+32*Math.cos(bend), short=o==1||o==7
- let path='0 0 L0 20 Q0 32 '+(ex*.36)+' '+(32+(ey-32)*.36)+' L'+ex+' '+ey
+ // Only the forearm can expose skin, even when the back arm swings past the torso.
+ const path=(short?'0 18':'0 0')+' L0 20 Q0 32 '+(ex*.36)+' '+(32+(ey-32)*.36)+' L'+ex+' '+ey
  c.save()
  if(side&&d==1)armhole(short)
- if(!side&&sleeve===g)c.lineCap='butt'
+ if(short||(!side&&sleeve===g))c.lineCap='butt'
  P(path,null,32);P(path,null,23,short?k:sleeve)
- if(short)P('-15 0 V24 H15 V0',g,4)
+ if(short)P('-15 -3 V24 H15 V-3',g,4)
  if(o==6||o==7||o==10||o==3)P('-11 12 H11 M-11 19 H11',null,4,o==6?g:milk)
  if(o==9)P('-11 18 H11',null,7,'#ffdc65')
  c.restore()
  if(side&&d==1)armhole(short,true)
- local(ex,ey,-bend,()=>{
+ if(!film)local(ex,ey,-bend,()=>{
  {E(0,5,13,14,k,4);P('-11 10 Q-16 1 -7 1',k,3)}
  if(!short)P('-14 -12 H14 V-3 H-14Z',o==6?g:sleeve,4)
  })
@@ -145,7 +152,7 @@ else P('-8 7 Q0 3 8 7 M60 4 L80 -2 M-60 4 L-80 -2',null,lw,line)
 if(part=='hair'){c.scale(1.68,1.68);c.translate(0,18)}
 else if(part=='face'||part=='extras'){c.scale(1.42,1.42);c.translate(0,24)}
 else if(part=='clothes'){c.scale(2.58,2.58);c.translate(0,-174)}
-else if(head){const scale=a==3?1.38:1.51;c.scale(scale,scale);c.translate(0,4)}
+else if(head){const scale=film?1.28:music?1.31:a==3?1.38:1.51;c.scale(scale,scale);c.translate(0,4)}
 if(!part&&a==4){c.translate(0,39);c.scale(.90,.90)}
 if(!part&&!head&&s.shadow)E(0,364,85-j*21,9,'#19392922',0)
 if(!part||part=='clothes'){
@@ -153,6 +160,7 @@ c.translate(0,y)
 for(let d of [-1,1]){
 let stride=side?(m?d*v*(a==2?56:39):d*12):d*(6+j*27)+(m?v*13:0)
 let lift=m?Math.max(0,d*Math.cos(r*(a==2?3:2)))*(a==2?32:19):0
+if(music&&d==1)lift=9*Math.max(0,-beat)
 let x=side?d*3:d*20,foot=x+stride,fy=350-lift-(m?y:0)-Math.abs(stride)*(side&&m?.22:0)
 let leg=x+' 280 L'+(x+stride*.47+(side?lift*.8:0))+' '+(314-lift*.35)+' L'+foot+' '+(fy-10)
 P(leg,null,37);P(leg,null,28,side&&d<0?'#1f2b28':'#30453f')
@@ -185,7 +193,7 @@ if(o==7)P(side?'-34 214 L-22 298':'-40 218 L-36 300 M40 218 L36 300',null,8,milk
 if(o==10)P(side?'-41 200 L-38 240 L-4 242 L2 205Z':'-48 204 L0 251 L48 204',milk,4)
 if(coat)P(side?'-33 267 L-2 269 L-4 293 L-36 290Z M-33 274 L-3 276':'-46 267 H-22 V291 H-46Z M22 267 H46 V291 H22Z M-46 275 H-22 M22 275 H46',g,3)
 if(side)c.transform(.405,-.085,.08,1,4.5,0)
-if(o==0||o==1||o==3||o==5||o==7)P('-27 206 Q0 246 27 206',k,4,o==7?milk:ink)
+if(o==0||o==1||o==3||o==5||o==7)P('-27 206 Q0 246 27 206',side?g:k,4,o==7?milk:ink)
 if(o==0)P('-18 224 v16 M18 224 v16',null,4,milk)
 if([2,6,9,11].includes(o)){
  P(s.logoImage?'0 220 V235 M0 278 V311':'0 220 V311',null,side?6:4)
@@ -206,8 +214,8 @@ else if(o==5)P('-31 250 L-16 241 M-31 250 L-16 259 M8 236 L-7 265 M18 241 L33 25
 else if(o==6)P('-21 244 L-17 253 L-7 254 L-15 260 L-13 270 L-21 265 L-30 270 L-28 260 L-36 254 L-25 253Z','#ffcf57',2)
 c.restore()
 c.restore();if(side)arm(1);c.translate(0,-y)}
-if(part!='clothes')local(a==5?12*b:0,143+y+(a==6?6*Math.sin(2*r):0),a==5?.2*b:a==3?-.09+.05*b:.035*v,()=>{
-let hp=s.phones,style=s.hair
+if(part!='clothes')local(a==5?12*b:music?8*b:0,143+y+(a==6?6*beat:music?4*beat:film?-5*reaction:0),a==5?.2*b:music?.13*b:film?-.08*reaction:a==3?-.09+.05*b:.035*v,()=>{
+let hp=s.phones||music,style=s.hair
 if(style==7)E(side?-62:0,side?-78:-91,39,30,h)
 if(style==8)for(let d of side?[-1]:[-1,1])E(79*d,-68,34,34,h)
 if(part!='hair'){
@@ -217,13 +225,16 @@ if(side)P('79 3 Q100 11 79 18',k,5)
 for(let d of side?[1]:[-1,1]){
 let x=side?58:34*d
 E(49*d,28,12,6,'#fa897b88',0)
-if(f==1||t>.78&&t<.84||f==5&&d==1)P((x-9)+' 12 q9 '+(f==1?-16:3)+' 18 0',null,5)
+if(music&&f===0)P((x-10)+' 9 q10 10 20 0',null,5)
+else if(f==1||t>.78&&t<.84||f==5&&d==1)P((x-9)+' 12 q9 '+(f==1?-16:3)+' 18 0',null,5)
+else if(film&&f===0)E(x,9,6+reaction,9+3*reaction,ink,0)
 else E(x,10,s.grid==64?6.4:5.4, f==2?11:8.5,ink,0)
 if(f==3||f==4)P((x-9)+' '+(-9+(f==4?d:-d)*5)+' l18 '+(f==4?-10*d:10*d),null,4)
 }
 if(s.glasses)for(let x of side?[58]:[-34,34])lens(x)
 c.save();if(side){c.translate(63,0);c.scale(.72,1)}
-if(a==6||f==2)E(0,33,8,a==6?3+9*Math.abs(Math.sin(4*r)):10,'#a84940',4)
+if(film&&f===0)P(`-13 29 Q0 34 13 29 Q0 ${48+19*reaction} -13 29Z`,'#ee8272',4)
+else if(a==6||f==2)E(0,33,8,a==6?3+9*Math.abs(Math.sin(4*r)):10,'#a84940',4)
 else if(f==1){P('-15 27 Q0 30 15 27 Q13 46 0 46 Q-14 46 -15 27Z','#ee8272',4)}
 else if(s.grid==64)P(f==3||f==4?'-12 37 L-6 31 H6 L12 37':'-12 30 L-6 36 H6 L12 30',null,7)
 else P('-11 31 q11 '+(f==3||f==4?-11:13)+' 22 0',null,5)
@@ -243,4 +254,38 @@ if(s.frog&&part!='hair'){
  else frog(0,-107,1.13)
 }
 })
+if(music&&!part){
+ for(const d of [-1,1]){
+   const phase=(t+(d>0?.5:0))%1
+   local(d*(127+5*Math.sin(r)),159-92*phase,.18*d,()=>{
+     const size=Math.min(1,phase*6,(1-phase)*6)
+     c.scale(size,size)
+     P('-2 6 V-19 L13 -16 V-8 L3 -10 V6Z',d>0?'#ffbf47':cups,3)
+     E(-6,7,9,7,d>0?'#ffbf47':cups,3)
+   })
+ }
+}
+if(film&&!part){
+ const bucketX=side?55:0
+ local(bucketX,260+y-6*reaction,.04*b,()=>{
+   function kernel(x,y){
+     local(x,y,0,()=>P('-8 0 Q-12 -7 -4 -7 Q0 -15 6 -7 Q15 -5 9 3 Q6 10 0 6 Q-9 9 -8 0Z','#ffdf85',2.5))
+   }
+   P('-37 -21 H37 L29 33 H-29Z',milk,5)
+   for(const x of [-22,0,22])P(`${x} -19 L${x*.8} 30`,null,11,'#df4852')
+   for(const x of [-23,-7,10,23])kernel(x,-26+4*Math.cos(x))
+   for(const x of [-28,-12,4,19,29])kernel(x,-19)
+   P('-38 -19 H38 V-10 H-38Z',milk,4)
+   E(0,10,12,12,'#ffcf55',3)
+   for(const d of [-1,1])E(d*35,5,12,14,k,4)
+   if(t>.26&&t<.54){
+     const rise=Math.min(1,(t-.26)/.24)
+     const size=Math.min(1,(.54-t)*14)
+     local((side?12:2)*rise+8*b,-24-48*rise,2*r,()=>{
+       c.scale(size,size)
+       kernel(0,0)
+     })
+   }
+ })
+}
 c.restore();if(travel&&!offset&&progress>.14)draw(c,s,t,part,-400,progress)}
